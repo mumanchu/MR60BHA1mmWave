@@ -6,11 +6,11 @@ This C++ class works for the MicRadar R60ABD1 and the Seeed Studio MR60BHA1 60GH
 
 60GHz mmWave sensors seem to be superceding the old 24GHz models. 
 
-60GHz sensors use a shorter wavelength (~5mm) and have a a wider bandwidth for higher precision and improved micro-motion sensing. This makes them more suitable for breathing and heart rate monitoring. They have much smaller antennas so the boards are smaller too.
+60GHz sensors use a shorter wavelength (~5mm) and have a a wider bandwidth for higher precision and improved micro-motion sensing. This makes them more suitable for breathing and heart rate monitoring. They have much smaller antennas, so the boards are smaller too.
 
-24GHz sensors use a longer wavelength (~12.5mm) which gives them a longer range. They are cheaper and have better obstacle penetration, but are not so good at sensing micro-motions like breathing and heart rate.
+24GHz sensors use a longer wavelength (~12.5mm), which gives them a longer range. They are cheaper and have better obstacle penetration, but are not so good at sensing micro-motions like breathing and heart rate.
 
-Some companies have already made their 24GHz models obsolete. I don't know why, because the 24GHz models are perfect for low-cost presence and motion detection. They are _way better_ than the old PIR detectors, which are still on sale and often cost much more. Several of the _mumanchu_ libraries are for these now obsolete 24GHz sensors :-(  But don't worry, you can still buy them on AliExpress for less than 2 pongos each!
+Some companies have already made their 24GHz models obsolete. I don't know why, because the 24GHz models are perfect for low-cost presence and motion detection. They are _way better_ than the old PIR detectors, which are still on sale and often cost much more. Several of the _mumanchu_ libraries are for these now obsolete 24GHz sensors :-(  But don't worry, you can still buy them on AliExpress for less than $2 each!
 
 The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same, but may have different versions of the firmware...
 
@@ -25,9 +25,19 @@ TODO how to update firmware
 
 ## Configuration
 
-These sensors have very few configurable parameters. Configured values are stored in nonvolatile memory, so they only need to be programmed once. There is no need to configure them in `setup()` every time the program runs.
+These sensors have very few configurable parameters. Most of the work is already done by the firmware. 
 
-You can configure what is monitored: presence, breathing, heart rate, sleeping, 'abnormal sleep movement' and 'unoccupied for too long' monitoring. Each of these has a `setXXXMonitoringEnabled()` method to enable or disable the monitoring. 
+The few configurable values are stored in nonvolatile memory, so they only need to be programmed once. There is no need to configure them in `setup()` every time the program runs.
+
+You can configure what is monitored: 
+* presence monitoring
+* breathing monitoring
+* heart rate monitoring
+* sleep monitoring
+* abnormal sleep movement monitoring
+* unoccupied for too long monitoring
+
+Each of these has a `setXXXMonitoringEnabled()` method to enable or disable the monitoring. I am not sure what effect 'disabling the monitoring' would have, apart from reducing the number of report messages. Par exemple, does it affect the emitted radar signals or just the processing of the reflections?
 
 _Unoccupied for too long_ monitoring raises an alert if the room or bed has been unoccupied for too long. This has an associated `setUnoccupiedToLongTime()` method which defines how long the room or bed must be unoccupied before the _unoccupied for too long_ alert is reported. The range is 5..30 hours. Note that this is NOT the same as the _unoccupied delay_, which is the time the room or bed is unoccupied before the state actually changes to unoccupied. For these sensors, the _unoccupied delay_ is fixed at 40 seconds. (Note that there is also a notification if the bed is _occupied for too long_, called `abnormalSleepPeriod`, but you can't disable that one.
 
@@ -62,7 +72,7 @@ There are three ways to handle "report data changed" events:
 
 ### Using the `messageId`
 
-Special handling can be implemented using the hex `messageId` to determine the report massge that has just been processed. The messageId is a combination of the `control` and the `command` bytes, `(control << 8) + command`. The messageId values can be found from the message definitions in the user manual, or by examining the `switch()` statements in the library's report processing methods. Using the manual may be difficult, because the message names are translations from the original Chinese and are not always consistent. 
+Special handling can be implemented using the hex `messageId` to determine the report message that has just been processed. The messageId is a combination of the `control` and the `command` bytes, `(control << 8) + command`. The messageId values can be found from the message definitions in the user manual, or by examining the `switch()` statements in the library's report processing methods. Using the manual may be difficult, because the message names are translations from the original Chinese and are not always consistent. 
 
 These are the message id categories, identified by the `control` byte. `cc` is the command byte which identifies the property. See the code in the example sketch.
 
@@ -131,7 +141,7 @@ MyMR60BHA1mmWave sensor;
 ## Class Reference
 
 This provides an overview of the library's features. \
-_<it's not a library, it's a just a 'class' - ed>_
+_<it's not a "library", it's a "class" - ed>_
 
 As usual, it's all in a single include file (`.h`). The Arduino architecture means you don't need to #include all the C++ include files like `stdlib.h`, `string.h` etc. But you may have to include these if you are using the class in a different environment.
 
