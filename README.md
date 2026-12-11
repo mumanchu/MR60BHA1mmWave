@@ -1,4 +1,4 @@
-# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
+﻿# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
 
 ** **PRELIMINARY** **
 
@@ -10,15 +10,15 @@ The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but may h
 
 60GHz mmWave sensors are superceding the old 24GHz models. 
 
-60GHz sensors use a shorter wavelength (~5mm) and have a a wider bandwidth for higher precision and improved micro-motion sensing. This makes them more suitable for breathing and heart rate monitoring. They have much smaller antennas, so the boards are smaller too.
+60GHz sensors use a shorter wavelength (~5mm) and have a wider bandwidth for higher precision and improved micro-motion sensing. This makes them more suitable for breathing and heart rate monitoring. They have much smaller antennas, so the boards are smaller too.
 
 24GHz sensors use a longer wavelength (~12.5mm), which gives them a longer range. They are cheaper and have better obstacle penetration, but are not so good at sensing micro-motions like breathing and heart rates.
 
 Some companies have already made their 24GHz models obsolete. I don't know why, because the 24GHz models are fine for low-cost presence and motion detection. They are _way better_ than the old PIR detectors, which are still on sale and often cost much more! Several of the _mumanchu_ libraries are for these now obsolete 24GHz sensors :-(  But don't worry, you can still buy them on AliExpress for less than 2 bucks each!
 
-These boards have a detection range is 0.4 to 2 metres, which short. 24GHz verions can owork up to 8 metres or more.
+The 60GHz boards only have a detection range of 0.4 to 2 metres. 24GHz verions can owork up to 8 metres or more.
 
-They need VCC at 5V 150mA, but the GPIOs ar at 3.3V, so the boards can be used safely with 3.3V microcontrollers. But if you are using a 5V microcontroller, it would be a good idea to put a 10K resistor between the MCU's TX and the sensor's RX just in case the sensor's RX input is not 5V tolerant. There is nothing in the documentation about this.
+They need VCC at 5V 150mA, but the GPIOs are at 3.3V, so the boards can be used safely with 3.3V microcontrollers. But if you are using a 5V microcontroller, it would be a good idea to put a 10K resistor between the MCU's TX and the sensor's RX pin just in case the sensor's RX input is not 5V tolerant. There is nothing in the documentation about this.
 
 
 _TODO is micradar and seed studio fw the same? i only have a MicRadar board à ce moment_ \
@@ -356,7 +356,7 @@ This alert can be enabled or disabled with the library's succinctly-named `setAb
 
 In the manual, this is also referred to as "Timing status query in unoccupied status" and "Timing duration setting in unoccupied situation". So it is rather confusing.
 
-Some say it is an alert that's issued if a bed or room remains unoccupied for longer than is expected. Perhaps the patient has run away, or passed away (we have not tested this).
+Some say it is an alert that's issued if a bed or room remains unoccupied for longer than is expected. Perhaps the patient has run away, or passed away (we have not tested this feature ;-)
 
 These messages are listed in the 'Sleep Monitoring' section of the manual. If it really was 'unoccupied for too long monitoring', then I would expect it to be in the 'Human Body Report' section (presence monitoring).
 
@@ -367,7 +367,7 @@ So I have assumed this is to do with sleep monitoring, and have called it 'nobod
 
 When the sensor initializes after a power-up, it sends a lot of report messages before it is ready to start working. Most of these messages report the current configuration.
 
-The very first message it sends is `init complete`, but this is sent just 514 milliseconds after the sensor was powered up. Most microcontroller code is still initializing at this time, so this message and most of the other startup messages will be lost. 
+The very first message it sends is `init complete`, but this is sent just 514 milliseconds after the sensor was powered up. Most microcontroller code is still initializing at this time, so this message (and most of the other startup messages) will be lost. 
 
 Many of the startup messages are undocumented, but it's easy to figure out what they are. See the comments in the source code.
 
@@ -465,12 +465,13 @@ MicRadar R60ABD1 page \
 https://www.micradar.cn/en/prodetails-26.html
 
 **Seeed Studio Library** \
-It probably fails if a report message contains 0x43 MESSAGE_END2 character \
-Serial.print() statements embedded, must edit code to remove them \
-Has no configuration set or get methods, so you have no idea how its configured \
+It probably fails if a response message contains a 0x43 MESSAGE_END2 character \
+Serial.print() statements are embedded, must edit the code to remove them \
+Has no configuration set or get methods, so you have no idea how it is configured \
 https://github.com/limengdu/Seeed-Studio-MR60BHA1-Sensor
 
-**The only onother library** \
+**The only other library** that I found \
+Better than the Seeed Studio library \
 https://github.com/ZyoungInc/R60ABD1_Driver
 
 **The Visual Micro Extension for Microsoft Visual Studio 2026 Community Edition** \
