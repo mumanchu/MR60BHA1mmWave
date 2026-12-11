@@ -8,7 +8,7 @@
 // Released under the terms of the BSD 3-Clause License
 // 
 // For details see github repository
-// https://github.com/mumanchu/MR60BHA1HA1mmWave
+// https://github.com/mumanchu/MR60BHA1mmWave
 
 // Standard definitions, no need for uint16_t etc
 typedef unsigned int uint;		// 16 or 32 bits, code should work for both
