@@ -39,7 +39,7 @@ You can only configure what is monitored:
 * abnormal sleep movement monitoring
 * nobody sleeping monitoring
 
-The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The setting are restored in nonvolatile memory on every power-up.
+The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The settings are restored from nonvolatile memory on every power-up.
 
 What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect 'disabling the monitoring' would have, apart from reducing the number of report messages. Par example, does it affect the emitted radar signals, or just the processing of the reflections?
 
