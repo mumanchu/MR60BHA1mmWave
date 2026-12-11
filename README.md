@@ -1,6 +1,8 @@
 # Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
 
-This `MR60HBA1mmWave` C++ class works for the Seeed Studio MR60BHA1 and the MicRadar R60ABD1 60GHz mmWave sensors. These are designed for presence, breathing, heart rate and sleep monitoring.
+** **PRELIMINARY** **
+
+This `MR60HBA1mmWave` C++ class works (or will eventualy work ;-) for the Seeed Studio MR60BHA1 and the MicRadar R60ABD1 60GHz mmWave sensors. These are designed for presence, breathing, heart rate and sleep monitoring.
 
 The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but may have slightly different versions of the firmware. TBA (to be advised).
 
@@ -18,17 +20,15 @@ These boards have a detection range is 0.4 to 2 metres, which short. 24GHz verio
 
 They need VCC at 5V 150mA, but the GPIOs ar at 3.3V, so the boards can be used safely with 3.3V microcontrollers. But if you are using a 5V microcontroller, it would be a good idea to put a 10K resistor between the MCU's TX and the sensor's RX just in case the sensor's RX input is not 5V tolerant. There is nothing in the documentation about this.
 
-
-TODO is micradar and seed studio fw the same? i'm tsting a micradar board! \
-TODO list tested fw versions \
-TODO how to update firmware
-
+_TODO is micradar and seed studio fw the same? i only have a MicRadar board à ce moment_ \
+_TODO list tested fw versions_ \
+_TODO what's best way to update firmware without using a hideously expensive j-link box?_
 
 ## Configuration
 
 These sensors have very few configurable parameters. Most of the work is already done by the firmware. 
 
-All configurable parameters are stored in nonvolatile memory, so they only need to be programmed once. There is no need to configure them in `setup()` every time the program starts.
+The configurable parameters are stored in nonvolatile memory, so they only need to be programmed once. There is no need to configure them in `setup()` every time the program starts.
 
 You can only configure what is monitored: 
 
