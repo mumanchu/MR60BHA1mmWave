@@ -16,9 +16,9 @@ The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but may h
 
 Some companies have already made their 24GHz models obsolete. I don't know why, because the 24GHz models are fine for low-cost presence and motion detection. They are _way better_ than the old PIR detectors, which are still on sale and often cost much more! Several of the _mumanchu_ libraries are for these now obsolete 24GHz sensors :-(  But don't worry, you can still buy them on AliExpress for less than 2 bucks each!
 
-The 60GHz boards only have a detection range of 0.4 to 2 metres. 24GHz verions can owork up to 8 metres or more.
+The 60GHz boards only have a detection range of 0.4 to 2 metres. 24GHz verions can have a range of up to 8 metres or more!
 
-They need VCC at 5V 150mA, but the GPIOs are at 3.3V, so the boards can be used safely with 3.3V microcontrollers. But if you are using a 5V microcontroller, it would be a good idea to put a 10K resistor between the MCU's TX and the sensor's RX pin just in case the sensor's RX input is not 5V tolerant. There is nothing in the documentation about this.
+These sensors need VCC 5V at 150mA, but the GPIOs are 3.3V, so the boards can be used safely with 3.3V microcontrollers. But if you are using a 5V microcontroller, it would be a good idea to put a 10K resistor between the MCU's TX and the sensor's RX pin just in case the sensor's RX input is not 5V tolerant. There is nothing in the documentation about this.
 
 
 _TODO is micradar and seed studio fw the same? i only have a MicRadar board à ce moment_ \
@@ -31,16 +31,16 @@ These sensors have very few configurable parameters. Most of the work is already
 
 The configurable parameters are stored in nonvolatile memory, so they only need to be programmed once. There is no need to configure them in `setup()` every time the program starts.
 
-You can only configure what is monitored: 
+You can only configure what is monitored (enabled/disabled): 
 
-* presence monitoring
-* breathing monitoring
-* heart rate monitoring
-* sleep monitoring
-* abnormal sleep movement monitoring
-* nobody sleeping monitoring
+* Presence monitoring
+* Breathing monitoring
+* Heart rate monitoring
+* Sleep monitoring
+* Abnormal sleep movement monitoring
+* Nobody sleeping monitoring
 
-The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The settings are restored from nonvolatile memory on every power-up.
+The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go form a pre-initialized stucture. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The settings are restored from nonvolatile memory on every power-up. Naturally, there's a `getConfiguration()` method too.
 
 What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect 'disabling the monitoring' would have, apart from reducing the number of report messages. Par example, does it affect the emitted radar signals, or just the processing of the reflections?
 
@@ -51,7 +51,9 @@ The _sleep reporting mode_ can also be configured with the `setSleepReportingMod
 
 The sensor's report messages should be polled from `loop()` by calling `receiveNextMessage()`, at least every 500 milliseconds to avoid losing report messages. This receives and validates the next message, storing the complete message in `rxMsg`, from where it can be processed.
 
-To process the message, call `processReportMessage()`. This updates the sensor's `properties` structure with the new data from the report message. `processReportMessage()` returns the `messageId`, which can be used for additional message processing and change detection, as described below. `processReportMessage()` is a separate method because you may want to override it in a derived class if you need different bahaviour.
+To process the message, call `processReportMessage()`. This updates the sensor's `properties` structure with the new data from the report message. `processReportMessage()` returns the `messageId`, which can be used for additional message processing and change detection, as described below.
+
+`processReportMessage()` is a separate method because you may want to override it in a derived class if you need different behaviour.
 
 ```cpp
     // poll the mmWave sensor for messages
@@ -68,7 +70,7 @@ To process the message, call `processReportMessage()`. This updates the sensor's
     }
 ```
 
-Special actions may need to be taken if something changes, such as unoccupied -> occupied, in-bed -> out-of-bed, breathing -> not breathing, or a new sleep status report has arrived, etc. Because so much data is reported by the sensor, and we don't know which data is important to the application, it doesn't make sense to implement this in the library.
+Special actions may need to be taken if something changes, such as unoccupied -> occupied, in-bed -> out-of-bed, breathing -> not breathing, or a new sleep status report has arrived, etc. Because so much data is reported by the sensor, and we don't know which data is important to the application, it doesn't make sense to implement any of this in the library.
 
 There are three ways to handle "report data changed" events:
 
@@ -107,14 +109,14 @@ protected:
     bool presenceReport();
     bool heartbeatReport();
     bool breathingReport();
-    //bool sleepReport();	// keep the base class version
+    //bool sleepReport();   // keep the base class version
 };
 
 bool MyMR60BHA1mmWave::presenceReport()
 {
     //TODO add custom report message handling here
-    switch (rxMsg[3]) {		// command
-    case 0x01:				// existance, occupied/unoccupied
+    switch (rxMsg[3]) {     // command
+    case 0x01:              // existance, occupied/unoccupied
         properties.occupiedState = rxMsg[6] == 0;
         return true;
     }
@@ -158,7 +160,7 @@ class MR60BHA1mmWave
 public:
     char firmwareVersion[16];   // use these if there are differences in the protocol
     byte protocolVersion;
-    ulong lastResponseTime;    // time of last response message, including 'heartbeat'
+    ulong lastResponseTime;     // time of last response message, including 'heartbeat'
 
     // Use 1-byte structure member packing to optimize memory use
     #pragma pack(push)
@@ -168,16 +170,16 @@ public:
     struct Configuration
     {
         byte presenceMonitoringEnabled;     // 1=enabled, 0=disabled
-        byte heartbeatMonitoringEnabled;	// 1=enabled, 0=disabled
-        byte breathingMonitoringEnabled;	// 1=enabled, 0=disabled
-        byte sleepMonitoringEnabled;		// 1=enabled, 0=disabled
-        byte sleepReportingMode;			// 0=real-time, 1=at end of sleep state
-        byte endOfSleepDelay;				// 5..120 minutes
-        byte slowBreathingThreshold;		// 10..20
+        byte heartbeatMonitoringEnabled;    // 1=enabled, 0=disabled
+        byte breathingMonitoringEnabled;    // 1=enabled, 0=disabled
+        byte sleepMonitoringEnabled;        // 1=enabled, 0=disabled
+        byte sleepReportingMode;            // 0=real-time, 1=at end of sleep state
+        byte endOfSleepDelay;               // 5..120 minutes
+        byte slowBreathingThreshold;        // 10..20
         byte abnormalSleepMovementMonitoringEnabled; // 1=enabled, 0=disabled
-        byte abnormalSleepMovementSensitivity;	// 0=low, 1=medium, 2=high
-        byte nobodySleepingMonitoringEnabled;	// 1=enabled, 0=disabled
-        byte nobodySleepingDelay;			// 30..180 minutes in steps of 10
+        byte abnormalSleepMovementSensitivity;  // 0=low, 1=medium, 2=high
+        byte nobodySleepingMonitoringEnabled;   // 1=enabled, 0=disabled
+        byte nobodySleepingDelay;           // 30..180 minutes in steps of 10
     };
 
     // This data is reported every 10 minutes when in "real-time sleep status 
@@ -186,13 +188,13 @@ public:
     struct SleepStatusReport
     {
         byte occupiedState;         // 1=occupied, 0=unoccupied 
-        byte sleepState;			// 0=deep sleep, 1=light sleep, 2=awake, 3=none (*)
-        byte averageBreaths;		// average breaths per minute over 10 minutes
-        byte averageHeartRate;		// average heartrate betper-per-minute over 10 mins
-        byte numberOfTurns;			// 0..255, number of turn-overs in 10 minutes
-        byte percentLargeMovements;	// large movements over 10 minutes, 0..100%
-        byte percentSmallMovements;	// small movements over 10 minutes, 0..100%
-        byte breathingPauses;		// sleep apnea count, no. of pauses over 10 mins
+        byte sleepState;            // 0=deep sleep, 1=light sleep, 2=awake, 3=none (*)
+        byte averageBreaths;        // average breaths per minute over 10 minutes
+        byte averageHeartRate;      // average heartrate betper-per-minute over 10 mins
+        byte numberOfTurns;         // 0..255, number of turn-overs in 10 minutes
+        byte percentLargeMovements; // large movements over 10 minutes, 0..100%
+        byte percentSmallMovements; // small movements over 10 minutes, 0..100%
+        byte breathingPauses;       // sleep apnea count, no. of pauses over 10 mins
     };
 
     // This data is reported when the sensor detemines the "sleep period" is over
@@ -200,16 +202,16 @@ public:
     struct SleepStatisticsReport
     {
         byte sleepScore;            // sleep quality score, 0..100
-        ushort minutesOfSleep;		// 0..65535 (0..1092 hours!)
-        byte percentAwake;			// 0..100%
-        byte percentLightSleep;		// 0..100%
-        byte percentDeepSleep;		// 0..100%
-        byte minutesOutOfBed;		// during sleep process
-        byte numberOfTimesOutOfBed;	// max. 255, should be enough
-        byte numberOfTurns;			// number of turn-overs
-        byte averageBreaths;		// typically max. 30
-        byte averageHeartRate;		// typically max. 120
-        byte breathingPauses;		// no. of pauses in 10 minutes, apnea count
+        ushort minutesOfSleep;      // 0..65535 (0..1092 hours!)
+        byte percentAwake;          // 0..100%
+        byte percentLightSleep;     // 0..100%
+        byte percentDeepSleep;      // 0..100%
+        byte minutesOutOfBed;       // during sleep process
+        byte numberOfTimesOutOfBed; // max. 255, should be enough
+        byte numberOfTurns;         // number of turn-overs
+        byte averageBreaths;        // typically max. 30
+        byte averageHeartRate;      // typically max. 120
+        byte breathingPauses;       // no. of pauses in 10 minutes, apnea count
     };
 
     // This structure holds all the sensor's data from the report messages
@@ -218,42 +220,42 @@ public:
     {
         // Presence Monitoring
         byte outOfBoundsState;      // 1=out of bounds, 0=in range [on change]
-        byte occupiedState;			// 1=occupied, 0=unoccupied [on change]
-        byte movementState;			// 0=none, 1=stationary, 2=active [on change]
-        byte movementAmplitude;		// 0..100 [1s]
-        ushort distance;			// 0..65535 cm [2s]
-        ushort x, y, z;				// three axis orientation [2s]
+        byte occupiedState;         // 1=occupied, 0=unoccupied [on change]
+        byte movementState;         // 0=none, 1=stationary, 2=active [on change]
+        byte movementAmplitude;     // 0..100 [1s]
+        ushort distance;            // 0..65535 cm [2s]
+        ushort x, y, z;             // three axis orientation [2s]
 
         // Heart Monitoring
-        byte heartRate;				// beats-per-minute, 0..100 [3s]
-        byte heartRateWaveform[5];	// (**) [1s]
+        byte heartRate;             // beats-per-minute, 0..100 [3s]
+        byte heartRateWaveform[5];  // (**) [1s]
 
         // Breathing Monitoring (respiration)
         byte breathingState;        // 1=normal, 2=fast, 3=slow, 4=none [on change]
-        byte breathingRate;			// breaths-per-minute, 0..25 [3s]
-        byte breathingWaveform[5];	// (**) [1s]
+        byte breathingRate;         // breaths-per-minute, 0..25 [3s]
+        byte breathingWaveform[5];  // (**) [1s]
 
         // Sleep Monitoring
         byte bedState;              // 0=bed empty, 1=bed occupied, 2=none(*) [on change]
-        byte sleepState;			// 0=deep sleep, 1=light sleep, 2=awake, 3=none(*) [10mins]
-        ushort awakeTime;			// 0..65535 minutes (0..1092 hours) [10mins]
-        ushort lightSleepTime;		// 0..65535 minutes [10mins]
-        ushort deepSleepTime;		// 0..65535 minutes [10mins]
-        byte sleepScore;			// 0..100 [end sleep]
-        byte sleepQuality;			// 0=none, 1=high quality, 2=medium, 3=poor [end sleep]
-        byte abnormalSleepMovementState;	// 0=unknown, 1=normal, 2=abnormal (distress) [on change]
-        byte abnormalSleepPeriod;	// 0=<4 hours, 1=>12 hours, 2=nobody slept, 3=none [end sleep]
-        byte nobodySleepingState;	// 0=unknown, 1=normal, 2=abnormal (nobody sleeping) [on change]
+        byte sleepState;            // 0=deep sleep, 1=light sleep, 2=awake, 3=none(*) [10mins]
+        ushort awakeTime;           // 0..65535 minutes (0..1092 hours) [10mins]
+        ushort lightSleepTime;      // 0..65535 minutes [10mins]
+        ushort deepSleepTime;       // 0..65535 minutes [10mins]
+        byte sleepScore;            // 0..100 [end sleep]
+        byte sleepQuality;          // 0=none, 1=high quality, 2=medium, 3=poor [end sleep]
+        byte abnormalSleepMovementState;    // 0=unknown, 1=normal, 2=abnormal (distress) [on change]
+        byte abnormalSleepPeriod;   // 0=<4 hours, 1=>12 hours, 2=nobody slept, 3=none [end sleep]
+        byte nobodySleepingState;   // 0=unknown, 1=normal, 2=abnormal (nobody sleeping) [on change]
 
         // Data from the two multi-value sleep report messages
-        SleepStatusReport sleepStatusReport;			// [10mins]
-        SleepStatisticsReport sleepStatisticsReport;	// [end sleep]
+        SleepStatusReport sleepStatusReport;            // [10mins]
+        SleepStatisticsReport sleepStatisticsReport;    // [end sleep]
     };
     // Notes
     // (*) set to 'none' when real-time data transfer mode is ON
     // (**) 5 values over 1 second, 0..255 = -128..0..+127, center value 128 = 0
 
-    #pragma pack(pop)	/* back to default structure member packing */
+    #pragma pack(pop)   /* back to default structure member packing */
 
     // This structure holds all the data from the polled report messages
     MR60BHA1Properties properties;
@@ -349,18 +351,18 @@ This feature is designed for care of the elderly, patient monitoring and infant 
 
 The radar tracks body movement amplitude, breathing and heart rate. If the combination spikes beyond the rate of normal "tossing and turning", it flags the `abnormalSleepMovementState` as 'abnormal' (2) by sending an "abnormal struggling status report" message.
 
-This alert can be enabled or disabled with the library's succinctly-named `setAbnormlSleepMovementMonitoringEnabled(bool enable)` method. I guess it only works if sleep monitoring is also enabled with `setSleepMonitoringEnabled(true)`.
+This alert can be enabled or disabled with the library's succinctly-named `setAbnormlSleepMovementMonitoringEnabled(bool enable)` method. I guess it only works if sleep monitoring is also enabled.
 
 
 ## What is the "Unoccupied timing status report" ?
 
 In the manual, this is also referred to as "Timing status query in unoccupied status" and "Timing duration setting in unoccupied situation". So it is rather confusing.
 
-Some say it is an alert that's issued if a bed or room remains unoccupied for longer than is expected. Perhaps the patient has run away, or passed away (we have not tested this feature ;-)
+Some say it is an alert that's issued if a bed or room remains unoccupied for longer than is expected. Perhaps the patient has run away, or passed away (we have been unable to test this feature ;-)
 
 These messages are listed in the 'Sleep Monitoring' section of the manual. If it really was 'unoccupied for too long monitoring', then I would expect it to be in the 'Human Body Report' section (presence monitoring).
 
-So I have assumed this is to do with sleep monitoring, and have called it 'nobodySleepingMonitoring'. Which means it detects when there's nobody sleeping for a long period, rather than nobody present for a long period. If I'm wrong, I'll rename it to 'unoccupied for too long monitoring' and release a software update, before I resign. 
+So I have assumed this is to do with sleep monitoring, and have called it 'nobodySleepingMonitoring'. Which means it detects when there's nobody sleeping for a long period, rather than nobody present for a long period. If I'm wrong, I'll rename it to 'unoccupied for too long monitoring' and release a software update before I resign. 
 
 
 ## Report Messages Sent After Power-up
@@ -377,9 +379,9 @@ The solution used by this version of the library (which may not be the best solu
 
 I also found that the very first inquiry message sent to the sensor always fails with 'no response', so retries are done if the sensor does not respond.
 
-If a startup delay of 5 seconds is too long for your application, you could move `begin()` into `loop()` and execute it once after the 5 seconds have elapsed.
+If a startup delay of 5 seconds is too long for your application, you could move `begin()` into `loop()` and execute it once after the 5 seconds have elapsed, `if (millis() >= 5000) ...`.
 
-To keep you out of the pub, here is a log of the startup messages before I realized what was going on...
+To keep you out of the pub for a while, here is a log of the startup messages before I realized what was going on...
 
 ```
 MR60BHA1mmWave Started...
@@ -466,7 +468,7 @@ https://www.micradar.cn/en/prodetails-26.html
 
 **Seeed Studio Library** \
 It probably fails if a response message contains a 0x43 MESSAGE_END2 character \
-Serial.print() statements are embedded, must edit the code to remove them \
+Serial.print() statements are embedded, you must edit the library code to remove them \
 Has no configuration set or get methods, so you have no idea how it is configured \
 https://github.com/limengdu/Seeed-Studio-MR60BHA1-Sensor
 
