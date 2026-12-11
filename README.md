@@ -20,6 +20,7 @@ These boards have a detection range is 0.4 to 2 metres, which short. 24GHz verio
 
 They need VCC at 5V 150mA, but the GPIOs ar at 3.3V, so the boards can be used safely with 3.3V microcontrollers. But if you are using a 5V microcontroller, it would be a good idea to put a 10K resistor between the MCU's TX and the sensor's RX just in case the sensor's RX input is not 5V tolerant. There is nothing in the documentation about this.
 
+
 _TODO is micradar and seed studio fw the same? i only have a MicRadar board à ce moment_ \
 _TODO list tested fw versions_ \
 _TODO what's best way to update firmware without using a hideously expensive j-link box?_
@@ -82,10 +83,10 @@ Special handling can be implemented using the hex `messageId` to determine the r
 These are the message id categories, identified by the `control` byte. `cc` is the command byte which identifies the property. See the code in the example sketch.
 
 ```
-0x80cc = Presence report
-0x81cc = Breathing report
-0x84cc = Sleeping report
-0x85cc = Heartbeat report
+    0x80cc = Presence report
+    0x81cc = Breathing report
+    0x84cc = Sleeping report
+    0x85cc = Heartbeat report
 ```
 
 ### Overriding the report processing methods in a derived class
@@ -102,35 +103,35 @@ You can copy/paste and edit the `switch` statements from the original methods in
 class MyMR60BHA1mmWave : public MR60BHA1mmWave
 {
 protected:
-	// Override these methods
-	bool presenceReport();
-	bool heartbeatReport();
-	bool breathingReport();
-	//bool sleepReport();	// keep the base class version
+    // Override these methods
+    bool presenceReport();
+    bool heartbeatReport();
+    bool breathingReport();
+    //bool sleepReport();	// keep the base class version
 };
 
 bool MyMR60BHA1mmWave::presenceReport()
 {
-	//TODO add custom report message handling here
-	switch (rxMsg[3]) {		// command
-	case 0x01:				// existance, occupied/unoccupied
-		properties.occupiedState = rxMsg[6] == 0;
-		return true;
-	}
-	// let the base class handle the rest
-	return MR60BHA1mmWave::presenceReport();
+    //TODO add custom report message handling here
+    switch (rxMsg[3]) {		// command
+    case 0x01:				// existance, occupied/unoccupied
+        properties.occupiedState = rxMsg[6] == 0;
+        return true;
+    }
+    // let the base class handle the rest
+    return MR60BHA1mmWave::presenceReport();
 }
 
 bool MyMR60BHA1mmWave::heartbeatReport()
 {
-	//TODO add custom report message handling here
-	return MR60BHA1mmWave::heartbeatReport();
+    //TODO add custom report message handling here
+    return MR60BHA1mmWave::heartbeatReport();
 }
 
 bool MyMR60BHA1mmWave::breathingReport()
 {
-	//TODO add custom report message handling here
-	return MR60BHA1mmWave::breathingReport();
+    //TODO add custom report message handling here
+    return MR60BHA1mmWave::breathingReport();
 }
 
 // Keep the base class version
