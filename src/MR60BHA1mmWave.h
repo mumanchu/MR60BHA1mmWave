@@ -385,8 +385,12 @@ bool MR60BHA1mmWave::reset()
 	// wait for init complete, with max. 5 retries = additional 5s timeout
 	for (uint retries = 0; retries < 5; ++retries) {
 		bool initComplete;
-		if (getInitComplete(&initComplete) && initComplete)
+		if (getInitComplete(&initComplete) && initComplete) {
+			// additional delay needed, else the next query gets no response,
+			// same as after a power-up
+			delay(500);
 			return true;
+		}
 	}
 	MR60BHA1_LOGERROR("reset timeout");
 	return false;
