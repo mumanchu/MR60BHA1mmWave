@@ -457,7 +457,7 @@ TODO Evaluate this feature
 
 Seeed Studio has two Windows applications for displaying data from the sensor. These both have nice graphical displays, and the 'new' version optionally shows the hexadecimal messages.
 
-On the left is the old version (Huma-Vital-Sign-Radar.exe), on the right is the 'new' version (MR60BHA1_new.exe).
+On the left is the old version (Human-Vital-Sign-Radar.exe), on the right is the 'new' version (MR60BHA1_new.exe).
 
 <img height="300" alt="Windows Applications" src="images/mr60bha1-applications.jpg" />
 
@@ -465,10 +465,10 @@ These can be downloaded via links at the end of the Seeed Studio Wiki page, http
 
 Unfortunately, neither of these apps allows you to configure the sensor, or even to display what the configuration actually is. 
 
-And it would have been very nice if they could update the firmware.
+And it would have been very nice if they contained the firmware update feature.
 
 > [!NOTE]
-> Neither of the EXE files has a digital signature (software signing certificate), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
+> These EXE files do not have a digital signature (software signing certificate), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
 
 
 
