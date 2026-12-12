@@ -1,4 +1,4 @@
-﻿# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
+# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
 
 _** PRELIMINARY ** Subject to change without notice_
 
@@ -27,6 +27,29 @@ These sensors need VCC 5V at 150mA, but the GPIOs are 3.3V, so the boards can be
 _TODO is micradar and seed studio fw the same? i only have a MicRadar board à ce moment_ \
 _TODO list tested fw versions_ \
 _TODO what's best way to update firmware without using a hideously expensive j-link box?_
+
+
+## Firmware Versions and Firmware Updates
+
+I have a MicRadar board which reports,
+```
+ProductModel = R60ASM1
+ProductId = 0.0.1
+HardwareModel = R60A
+FirmwareVersion = G60SM1SYv010310
+ProtocolVersion = 1
+```
+
+The Seeed Studio Wiki describes how to update the board's firmware. It proposes two firmware update files, `Jlink_MR60BHA1-V230104.bin` and `Jlink_MR60BHA1-V230904.bin`. Both are over three years old.
+
+The first file contains firmware version `G60SM1SYv010009` (v1.0.9), and the second more recent file contains `G60SM1SYv010108` (v1.1.8). I found the version numbers by examining the contents if the `.bin` files with a hex file editor.
+
+Both of these versions are far older than the version in my MicRadar board, which is `G60SM1SYv010310` (v1.3.10). So, unfortunatly, I'm not going to "update" it.
+
+I'll do some more tests if I can get hold of a genuine Seeed Studio board. Maybe I can upload the firmware from the MicRadar board and use it to update the Seeed Studio board...
+
+_TODO Implement the OTA firmware update methods and provide a firmware update feature in the library?_
+
 
 ## Configuration
 
@@ -354,7 +377,7 @@ Each microcontroller has slightly different serial port handling, with different
 Here's an example of the output after a power-up reset,
 ```
 MR60BHA1mmWave Started...
-
+                                     <- five second delay after power-up
 >>> 53 59 01 80 00 01 0F 3D 54 43    <- the first inquiry always fails
 Error: response timeout
 >>> 53 59 01 80 00 01 0F 3D 54 43    <- retry
