@@ -1,4 +1,4 @@
-# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
+﻿# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
 
 _** PRELIMINARY ** Subject to change without notice_
 
@@ -42,7 +42,7 @@ ProtocolVersion = 1
 
 The Seeed Studio Wiki describes how to update the board's firmware. It proposes two firmware update files, `Jlink_MR60BHA1-V230104.bin` and `Jlink_MR60BHA1-V230904.bin`. Both are over three years old.
 
-The first file contains firmware version `G60SM1SYv010009` (v1.0.9), and the second more recent file contains `G60SM1SYv010108` (v1.1.8). I found the version numbers by examining the contents if the `.bin` files with a hex file editor.
+The first file contains firmware version `G60SM1SYv010009` (v1.0.9), and the second more recent file contains `G60SM1SYv010108` (v1.1.8). I found the version numbers by examining the contents of the `.bin` files with a hex file editor.
 
 Both of these versions are far older than the version in my MicRadar board, which is `G60SM1SYv010310` (v1.3.10). So, unfortunatly, I'm not going to "update" it.
 
@@ -493,7 +493,7 @@ Unfortunately, neither of these apps allows you to configure the sensor, or even
 And it would have been very nice if they had implemented the firmware update feature.
 
 > [!NOTE]
-> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both a staggering _72 Megabytes_ in size! I wonder what is in there? In comparison, my 'MR24HPC1 mmWave Radar Configurator' (MR24HPC1.exe), which does a lot more, is just 85KB (but it's a .NET application). \
+> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both a staggering _72 Megabytes_ in size! I wonder what is in there? In comparison, my 'MR24HPC1 mmWave Radar Configurator' (MR24HPC1.exe), which does a lot more, is just 85KB (but it's a .NET application written in C#). \
 > Because of this, I was not happy to run these applications on my development computer, so I ran them on an old laptop. They seemed to be ok. 
 
 
