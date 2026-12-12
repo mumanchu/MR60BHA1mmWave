@@ -602,12 +602,11 @@ All links to useful documentation return a '404' \
 https://www.micradar.cn/en/prodetails-26.html
 
 **Seeed Studio Library** \
-The official library has no configuration methods \
-(and it looks like `recvRadarBytes()` will fail if the response message contains a 0x43 MESSAGE_END2 character in the message data) \
+The official library has no configuration methods, and I suspect that `recvRadarBytes()` will fail if the response message contains a 0x43 (MESSAGE_END2) byte in the data. \
 https://github.com/limengdu/Seeed-Studio-MR60BHA1-Sensor
 
 **The Visual Micro Extension for Microsoft Visual Studio 2026 Community Edition** \
-This is recommended for Arduino-style program development, providing excellent editing and debugging features (if you have ST-LINK, Atmel-ICE, SWD or JTAG hardware) \
+This is recommended for Arduino-style program development. It provides excellent editing and debugging features if you have ST-LINK, Atmel-ICE, SWD or JTAG hardware. \
 https://www.visualmicro.com/
 
 <!-- A Comparison of 24GHz and 60GHz Millimetre Wave Radar Sensors \
@@ -619,7 +618,7 @@ https://www.theseus.fi/server/api/core/bitstreams/ad3a7ef9-6b13-47f0-80aa-d924e7
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
-| 2026.12.12 | 0.0.0    | Preliminary, tests continuing with the two boards and various FW versions |
+| 2026.12.12 | 0.0.0    | Preliminary, testing in progress... |
 
 
 <br/>
