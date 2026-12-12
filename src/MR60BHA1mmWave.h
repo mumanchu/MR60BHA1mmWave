@@ -67,8 +67,8 @@ public:
 		byte sleepReportingMode;			// 0=real-time, 1=at end of sleep state
 		byte endOfSleepDelay;				// 5..120 minutes
 		byte slowBreathingThreshold;		// 10..20
-		byte abnormalSleepMovementMonitoringEnabled; // 1=enabled, 0=disabled
-		byte abnormalSleepMovementSensitivity;	// 0=low, 1=medium, 2=high
+		byte agitatedSleepMonitoringEnabled;	// 1=enabled, 0=disabled
+		byte agitatedSleepSensitivity;			// 0=low, 1=medium, 2=high
 		byte nobodySleepingMonitoringEnabled;	// 1=enabled, 0=disabled
 		byte nobodySleepingDelay;			// 30..180 minutes in steps of 10
 	};
@@ -134,8 +134,8 @@ public:
 		ushort deepSleepTime;		// 0..65535 minutes [10mins]
 		byte sleepScore;			// 0..100 [end sleep]
 		byte sleepQuality;			// 0=none, 1=high quality, 2=medium, 3=poor [end sleep]
-		byte abnormalSleepMovementState;	// 0=unknown, 1=normal, 2=abnormal (distress) [on change]
-		byte abnormalSleepPeriod;	// 0=<4 hours, 1=>12 hours, 2=nobody slept, 3=none [end sleep]
+		byte agitatedSleepState;	// 0=unknown, 1=normal, 2=abnormal (agitated) [on change]
+		byte abnormalSleepState;	// 0=<4 hours, 1=>12 hours, 2=nobody slept, 3=none [end sleep]
 		byte nobodySleepingState;	// 0=unknown, 1=normal, 2=abnormal (nobody sleeping) [on change]
 
 		// Data from the two multi-value sleep report messages
@@ -178,11 +178,11 @@ public:
 	bool getEndOfSleepDelay(byte* endSleepDelay);
 	bool setSlowBreathingThreshold(byte threshold);
 	bool getSlowBreathingThreshold(byte* threshold);
-	bool setAbnormalSleepMovementMonitoringEnabled(byte enabled);
-	bool getAbnormalSleepMovementMonitoringEnabled(byte* enabled);
-	bool setAbnormalSleepMovementSensitivity(byte sensitivity);
-	bool getAbnormalSleepMovementSensitivity(byte* sensitivity);
-	bool getAbnormalSleepMovementState(byte* state);
+	bool setAgitatedSleepMonitoringEnabled(byte enabled);
+	bool getAgitatedSleepMonitoringEnabled(byte* enabled);
+	bool setAgitatedSleepSensitivity(byte sensitivity);
+	bool getAgitatedSleepSensitivity(byte* sensitivity);
+	bool getAgitatedSleepState(byte* agitatedSleepState);
 	bool setNobodySleepingMonitoringEnabled(byte enabled);
 	bool getNobodySleepingMonitoringEnabled(byte* enabled);
 	bool setNobodySleepingDelay(byte nobodySleepingDelay);
@@ -191,8 +191,8 @@ public:
 
 	// Use these to read data if not processing the report messages
 	// note: these do not update the value in 'properties' unless the
-	// value is referenced by the parameter pointer,
-	// e.g. getOutOfBoundsState(&properties.outOfBoundsState);
+	// value is referenced by the parameter pointer, e.g.
+	//   getOutOfBoundsState(&sensor.properties.outOfBoundsState);
 
 	bool getOutOfBoundsState(byte* outOfBoundsState);
 	bool getOccupiedState(byte* occupiedState);
@@ -212,7 +212,7 @@ public:
 	bool getDeepSleepTime(ushort* deepSleepTime);
 	bool getSleepScore(byte* sleepScore);
 	bool getSleepQuality(byte* sleepQuality);
-	bool getAbnormalSleepPeriod(byte* abnormalSleepPeriod);
+	bool getAbnormalSleepState(byte* abnormalSleepState);
 	bool getSleepStatusReport(SleepStatusReport* report);
 	bool getSleepStatisticsReport(SleepStatisticsReport* report);
 
@@ -252,7 +252,7 @@ protected:
 bool MR60BHA1mmWave::begin(Stream* stream)
 {
 	this->stream = stream;
-	lastResponseTime = 0;
+	lastResponseTime = millis();
 	memset(&properties, 0, sizeof(MR60BHA1Properties));
 
 	/*
@@ -425,9 +425,9 @@ bool MR60BHA1mmWave::setConfiguration(const Configuration config)
 		return false;
 	if (!setSlowBreathingThreshold(config.slowBreathingThreshold))
 		return false;
-	if (!setAbnormalSleepMovementMonitoringEnabled(config.abnormalSleepMovementMonitoringEnabled))
+	if (!setAgitatedSleepMonitoringEnabled(config.agitatedSleepMonitoringEnabled))
 		return false;
-	if (!setAbnormalSleepMovementSensitivity(config.abnormalSleepMovementSensitivity))
+	if (!setAgitatedSleepSensitivity(config.agitatedSleepSensitivity))
 		return false;
 	if (!setNobodySleepingMonitoringEnabled(config.nobodySleepingMonitoringEnabled))
 		return false;
@@ -450,8 +450,8 @@ bool MR60BHA1mmWave::getConfiguration(Configuration* config)
 	ok &= getSleepReportingMode(&cfg.sleepReportingMode);
 	ok &= getEndOfSleepDelay(&cfg.endOfSleepDelay);
 	ok &= getSlowBreathingThreshold(&cfg.slowBreathingThreshold);
-	ok &= getAbnormalSleepMovementMonitoringEnabled(&cfg.abnormalSleepMovementMonitoringEnabled);
-	ok &= getAbnormalSleepMovementSensitivity(&cfg.abnormalSleepMovementSensitivity);
+	ok &= getAgitatedSleepMonitoringEnabled(&cfg.agitatedSleepMonitoringEnabled);
+	ok &= getAgitatedSleepSensitivity(&cfg.agitatedSleepSensitivity);
 	ok &= getNobodySleepingMonitoringEnabled(&cfg.nobodySleepingMonitoringEnabled);
 	ok &= getNobodySleepingDelay(&cfg.nobodySleepingDelay);
 
@@ -475,7 +475,6 @@ inline bool MR60BHA1mmWave::setSleepMonitoringEnabled(byte enabled)
 {
 	return writeByte(0x84, 0x00, enabled);
 }
-
 inline bool MR60BHA1mmWave::getPresenceMonitoringEnabled(byte* enabled)
 {
 	return readByte(0x80, 0x80, enabled);
@@ -520,30 +519,30 @@ inline bool MR60BHA1mmWave::getSlowBreathingThreshold(byte* threshold)
 }
 
 // "Abnormal Struggling" (translated from the Chinese 异常挣扎状态)
-// We call it 'abnormal sleep movement'.
+// We call it 'agitated sleep'.
 // Meaning: Safety alert feature that detects intense, erratic or 
 // distress-related movements while a person is in bed, e.g.
 // tossing-and-turning, agitated sleep, disturbed sleep
-inline bool MR60BHA1mmWave::setAbnormalSleepMovementMonitoringEnabled(byte enabled)
+inline bool MR60BHA1mmWave::setAgitatedSleepMonitoringEnabled(byte enabled)
 {
 	return writeByte(0x84, 0x13, enabled);
 }
-inline bool MR60BHA1mmWave::getAbnormalSleepMovementMonitoringEnabled(byte* enabled)
+inline bool MR60BHA1mmWave::getAgitatedSleepMonitoringEnabled(byte* enabled)
 {
 	return readByte(0x84, 0x93, enabled);
 }
-// abnormalSleepMovementState : 0=unknown, 1=normal, 2=abnormal (distress)
-inline bool MR60BHA1mmWave::getAbnormalSleepMovementState(byte* state)
+// agitatedSleepState : 0=unknown, 1=normal, 2=abnormal (distress)
+inline bool MR60BHA1mmWave::getAgitatedSleepState(byte* agitatedSleepState)
 {
-	return readByte(0x84, 0x91, state);
+	return readByte(0x84, 0x91, agitatedSleepState);
 }
 // 0=low, 1=medium, 2=high
-inline bool MR60BHA1mmWave::setAbnormalSleepMovementSensitivity(byte sensitivity)
+inline bool MR60BHA1mmWave::setAgitatedSleepSensitivity(byte sensitivity)
 {
 	MR60BHA1_ASSERT(sensitivity >= 1 && sensitivity <= 2);
 	return writeByte(0x84, 0x1A, sensitivity);
 }
-inline bool MR60BHA1mmWave::getAbnormalSleepMovementSensitivity(byte* sensitivity)
+inline bool MR60BHA1mmWave::getAgitatedSleepSensitivity(byte* sensitivity)
 {
 	return readByte(0x84, 0x9A, sensitivity);
 }
@@ -665,9 +664,9 @@ inline bool MR60BHA1mmWave::getSleepQuality(byte* sleepQuality)
 {
 	return readByte(0x84, 0x90, sleepQuality);
 }
-inline bool MR60BHA1mmWave::getAbnormalSleepPeriod(byte* abnormalSleepPeriod)
+inline bool MR60BHA1mmWave::getAbnormalSleepState(byte* abnormalSleepState)
 {
-	return readByte(0x84, 0x8E, abnormalSleepPeriod);
+	return readByte(0x84, 0x8E, abnormalSleepState);
 }
 
 inline bool MR60BHA1mmWave::getSleepStatusReport(SleepStatusReport* report)
@@ -880,7 +879,7 @@ bool MR60BHA1mmWave::sleepReport()
 	case 0x0E:				// abnormal sleep report, 0=<4hrs, 1=>12hrs, 2=nobody slept, 3=none 
 		if (rxDataLen != 1)
 			break;
-		properties.abnormalSleepPeriod = rxMsg[6];
+		properties.abnormalSleepState = rxMsg[6];
 		return true;
 	case 0x0F:				// sleep reporting mode
 		return false;
@@ -892,7 +891,7 @@ bool MR60BHA1mmWave::sleepReport()
 	case 0x11:				// "abnormal struggling status report"
 		if (rxDataLen != 1)	// 0=none, 1=normal, 2=abnormal struggling?
 			break;
-		properties.abnormalSleepMovementState = rxMsg[6];
+		properties.agitatedSleepState = rxMsg[6];
 		return true;
 	case 0x12:				// unoccupied timing status report
 		if (rxDataLen != 1)	// 0=none, 1=normal, 2=abnormal
@@ -936,8 +935,8 @@ bool MR60BHA1mmWave::heartbeatReport()
 	return false;
 }
 
-// Send a message and use the state machine to receive the response the 
-// state machine skips any report messages that may have been sent.
+// Send a message and use the state machine to receive the response,
+// the state machine skips any report messages that may have been sent.
 // The response is returned in 'rxMsg' and the response data length in 'rxDataLen'
 //
 // | 0    | 1    | 2       | 3       | 4    | 5   | 6       | 6+len | 7+len | 8+len |
@@ -955,13 +954,14 @@ bool MR60BHA1mmWave::sendMessageAndGetResponse(byte control, byte command,
 
 	#ifdef DEBUG
 	// show the message in hex
-	byte buf[64];
+	byte buf[32];
 	uint msglen = 6 + datalen + 3;
-	MR60BHA1_ASSERT(msglen <= sizeof(buf));	// (just in case)
-	memcpy(buf, msgStart, 6);
-	memcpy(buf + 6, data, datalen);
-	memcpy(buf + 6 + datalen, msgEnd, 3);
-	MR60BHA1_LOGMSG(true, buf, msglen);
+	if (msglen <= sizeof(buf)) {	// (just in case)
+		memcpy(buf, msgStart, 6);
+		memcpy(buf + 6, data, datalen);
+		memcpy(buf + 6 + datalen, msgEnd, 3);
+		MR60BHA1_LOGMSG(true, buf, msglen);
+	}
 	#endif
 
 	// clear receive buffer
@@ -989,9 +989,9 @@ bool MR60BHA1mmWave::sendMessageAndGetResponse(byte control, byte command,
 
 // Receive next message into rxMsg[]
 // Use this for both report messages and command responses.
-// cmdMsg = Command message if expecting a command response, or null 
+// cmdMsg = Command message if expecting a command response, or NULL 
 // for a report message poll
-// The control and command bytes are used check to ensure this is the 
+// The control and command bytes are checked to ensure this is the 
 // response to the command that was sent.
 // For command responses, the timeout must be implemented by the caller.
 // On return:
