@@ -182,12 +182,10 @@ public:
 	bool getAgitatedSleepMonitoringEnabled(byte* enabled);
 	bool setAgitatedSleepSensitivity(byte sensitivity);
 	bool getAgitatedSleepSensitivity(byte* sensitivity);
-	bool getAgitatedSleepState(byte* agitatedSleepState);
 	bool setNobodySleepingMonitoringEnabled(byte enabled);
 	bool getNobodySleepingMonitoringEnabled(byte* enabled);
 	bool setNobodySleepingDelay(byte nobodySleepingDelay);
 	bool getNobodySleepingDelay(byte* nobodySleepingDelay);
-	bool getNobodySleepingState(byte* nobodySleepingState);
 
 	// Use these to read data if not processing the report messages
 	// note: these do not update the value in 'properties' unless the
@@ -213,9 +211,11 @@ public:
 	bool getSleepScore(byte* sleepScore);
 	bool getSleepQuality(byte* sleepQuality);
 	bool getAbnormalSleepState(byte* abnormalSleepState);
+	bool getAgitatedSleepState(byte* agitatedSleepState);
+	bool getNobodySleepingState(byte* nobodySleepingState);
 	bool getSleepStatusReport(SleepStatusReport* report);
 	bool getSleepStatisticsReport(SleepStatisticsReport* report);
-
+	
 	// Message processing
 	virtual bool processReportMessage(uint* messageId);
 	bool receiveNextMessage(const byte* cmdMsg = NULL);
