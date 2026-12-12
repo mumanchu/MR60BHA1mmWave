@@ -85,13 +85,15 @@ There are three ways to handle "report data changed" events:
 
 Special handling can be implemented using the hex `messageId` to determine the report message that has just been processed. The messageId is a combination of the `control` and the `command` bytes, `(control << 8) + command`. The messageId values can be found from the message definitions in the user manual, or by examining the `switch()` statements in the library's report processing methods. Using the manual may be difficult, because the message names are translations from the original Chinese and are not always consistent. 
 
-These are the message id categories, identified by the `control` byte. `cc` is the command byte which identifies the property. See the code in the example sketch.
+The example sketch shows how to do this.
+
+These are the message id categories, identified by the `control` byte. `cc` is the command byte which identifies the property.
 
 ```
-    0x80cc = Presence report
-    0x81cc = Breathing report
-    0x84cc = Sleeping report
-    0x85cc = Heartbeat report
+0x80cc = Presence report
+0x81cc = Breathing report
+0x84cc = Sleeping report
+0x85cc = Heartbeat report
 ```
 
 ### Overriding the report processing methods in a derived class
@@ -151,11 +153,11 @@ MyMR60BHA1mmWave sensor;
 
 ## Class Reference
 
-This provides an overview of the class's features.
+This provides an overview of the class's features. For full details of the methods, see the comments in the [source code](./src/MR60HBA1mmWave.h).
 
 As usual, the code is all in a single include file (`.h`). The Arduino architecture means you don't need to #include all the C++ include files like `stdlib.h`, `string.h` etc. But you may have to include these if you are using the class in a different environment.
 
-You may think that this library's symbol names are too long, like `agitatedSleepMonitoringEnabled`. This is undoubtedly true, but they are still difficult to understand. Abbreviations would be even worse, how about `asmEnabled`?
+You may think that this library's symbol names are too long, like `agitatedSleepMonitoringEnabled`. This is undoubtedly true, but they are still difficult to understand. Abbreviations would be worse, how about `asmEnabled`?
 
 ```cpp
 class MR60BHA1mmWave
@@ -338,9 +340,9 @@ public:
 
 The [example sketch](./examples/MR60BHA1mmWave-Example/MR60BHA1mmWave-Example.ino) displays the Product Information and the current Configuration. It also shows all the messages sent '>>>' and received '<<<' in hexadecimal.
 
-The code to change the configuration is commented out. 
+The first time you run this, make a copy of the original configuration so you can restore it if necessary.
 
-The first time you run this, make a copy of the original configuration, so you can restore it if necessary.
+The code to change the configuration is commented out. To change the configuration, uncomment this code and modify the `Config wrcfg` values. Run the sketch once, then comment it out again because the new configuration will have been stored in novolatile memory and you won't need to configure it again. Unless you want to change it.
 
 `Serial` is used for the serial monitor (debug) output. `Serial1` is used for connection to the sensor.
 
@@ -435,7 +437,7 @@ It is a safety alert feature that detects intense, erratic or distress-related b
 
 This feature is designed for care of the elderly, patient monitoring and infant safety. It triggers an alarm if the person in bed experiences a seizure, severe restlessness, respiratory distress, is struggling to get up (or is struggling to get out of his straitjacket or handcuffs ;-) 
 
-The radar tracks body movement amplitude, breathing and heart rate. If the combination spikes beyond the rate of normal "tossing and turning", it flags the `agitatedSleepState` as 'abnormal' (2) by sending an "abnormal struggling status report" message.
+The radar tracks body movement amplitude, breathing and heart rate. If the combination spikes beyond the levels of normal "tossing and turning", it flags the `agitatedSleepState` as 'abnormal' (2) by sending an "abnormal struggling status report" message (0x8411)
 
 This alert can be enabled or disabled with the library's succinctly-named `setAgitatedSleepMonitoringEnabled(bool enable)` method. I guess it only works if sleep monitoring is also enabled.
 
@@ -465,7 +467,7 @@ These applications can be downloaded via links at the end of the Seeed Studio Wi
 
 Unfortunately, neither of these apps allows you to configure the sensor, or even to display what the configuration actually is. 
 
-And it would have been very nice if they had the firmware update feature.
+And it would have been very nice if they had implemented the firmware update feature.
 
 > [!NOTE]
 > These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both a staggering _72 Megabytes_ in size! I wonder what is in there? In comparison, my 'MR24HPC1 mmWave Radar Configurator' (MR24HPC1.exe), which does a lot more, is just 85KB (but it's a .NET application). \
