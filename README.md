@@ -43,9 +43,9 @@ You can only configure what is monitored (enabled/disabled):
 * Abnormal sleep movement monitoring
 * Nobody sleeping monitoring
 
-The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go form a pre-initialized stucture. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The settings are restored from nonvolatile memory on every power-up. Naturally, there's a `getConfiguration()` method too.
+The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go, from a pre-initialized `Configuration` stucture. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The chip restores the settings from nonvolatile memory on every power-up. Naturally, there's a `getConfiguration()` method too.
 
-What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect 'disabling the monitoring' would have, apart from reducing the number of report messages. Par example, does it affect the emitted radar signals, or just the processing of the reflections?
+What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect 'disabling the monitoring' would have, apart from reducing the number of report messages. Par exemple, does it affect the emitted radar signals, or just the processing of the reflections?
 
 The _sleep reporting mode_ can also be configured with the `setSleepReportingMode()` method. This can be _real-time sleep reporting mode_, where `SleepStatusReport` data is sent every 10 minutes. Or _sleep state transmission mode_, where the `SleepStatisticsReport` data is sent only when the _sleep process_ is over. (But the manual does not define precisely how the _sleep process_ is monitored, or how it ends.)
 
@@ -212,9 +212,9 @@ public:
         byte minutesOutOfBed;       // during sleep process
         byte numberOfTimesOutOfBed; // max. 255, should be enough
         byte numberOfTurns;         // number of turn-overs
-        byte averageBreaths;        // typically max. 30
-        byte averageHeartRate;      // typically max. 120
-        byte breathingPauses;       // no. of pauses in 10 minutes, apnea count
+        byte averageBreaths;        // average breaths per minute
+        byte averageHeartRate;      // average beats per minute
+        byte breathingPauses;       // no. of breathing pauses, apnea count
     };
 
     // This structure holds all the sensor's data from the report messages
@@ -230,12 +230,12 @@ public:
         ushort x, y, z;             // three axis orientation [2s]
 
         // Heart Monitoring
-        byte heartRate;             // beats-per-minute, 0..100 [3s]
+        byte heartRate;             // beats-per-minute [3s]
         byte heartRateWaveform[5];  // (**) [1s]
 
         // Breathing Monitoring (respiration)
         byte breathingState;        // 1=normal, 2=fast, 3=slow, 4=none [on change]
-        byte breathingRate;         // breaths-per-minute, 0..25 [3s]
+        byte breathingRate;         // breaths-per-minute [3s]
         byte breathingWaveform[5];  // (**) [1s]
 
         // Sleep Monitoring
@@ -349,7 +349,7 @@ Each microcontroller has slightly different serial port handling, with different
 > [!NOTE]
 > The behaviour will be different if the sensor was powered off and on. If you just download an updated program, then the sensor will not have had its power-up reset (or even any reset at all). It will already be initialised, configured and running.
 
-Here's an example of the output,
+Here's an example of the output after a power-up reset,
 ```
 MR60BHA1mmWave Started...
 
@@ -450,7 +450,7 @@ These messages are listed in the 'Sleep Monitoring' section of the manual. If it
 
 So I have assumed this is to do with sleep monitoring, and have called it 'nobodySleepingMonitoring'. Which means it detects when there's nobody sleeping for a long period, rather than nobody present for a long period. If I'm wrong, I'll rename it to 'unoccupied for too long monitoring' and release a software update before I resign. 
 
-TODO Evaluate this feature
+_TODO Evaluate this feature_
 
 
 ## Seeed Studio Windows Applications
@@ -465,7 +465,7 @@ These can be downloaded via links at the end of the Seeed Studio Wiki page, http
 
 Unfortunately, neither of these apps allows you to configure the sensor, or even to display what the configuration actually is. 
 
-And it would have been very nice if they contained the firmware update feature.
+And it would have been very nice if they had the firmware update feature.
 
 > [!NOTE]
 > These EXE files do not have a digital signature (software signing certificate), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
