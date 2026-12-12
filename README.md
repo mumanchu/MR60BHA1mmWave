@@ -42,13 +42,13 @@ ProtocolVersion = 1
 
 The Seeed Studio Wiki describes how to update the board's firmware. It proposes two firmware update files, `Jlink_MR60BHA1-V230104.bin` and `Jlink_MR60BHA1-V230904.bin`. Both are over three years old.
 
-The first file contains firmware version `G60SM1SYv010009` (v1.0.9), and the second more recent file contains `G60SM1SYv010108` (v1.1.8). I found the version numbers by examining the contents of the `.bin` files with a hex file editor.
+The first file contains firmware version `G60SM1SYv010009` (v1.0.9). The second more recent file contains `G60SM1SYv010108` (v1.1.8). I found the version numbers by examining the contents of the `.bin` files with a hex file editor.
 
 Both of these versions are far older than the version in my MicRadar board, which is `G60SM1SYv010310` (v1.3.10). So, unfortunatly, I'm not going to "update" it.
 
 I'll do some more tests if I can get hold of a genuine Seeed Studio board. Maybe I can upload the firmware from the MicRadar board and use it to update the Seeed Studio board...
 
-_TODO Implement the OTA firmware update methods and provide a firmware update feature in the library?_
+_TODO Should I implement the OTA firmware update methods and provide a firmware update feature in the library?_
 
 
 ## Configuration
@@ -61,14 +61,14 @@ You can only configure what is monitored (enabled/disabled):
 
 * Presence monitoring
 * Breathing monitoring
-* Heart rate monitoring
+* Heartrate monitoring
 * Sleep monitoring
-* Agitated sleep monitoring
-* Nobody sleeping monitoring
+* Agitated sleep monitoring + sensitivity
+* Nobody sleeping monitoring + timeout
 
 The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go, from a pre-initialized `Configuration` stucture. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The chip restores the settings from nonvolatile memory on every power-up. Naturally, there's a `getConfiguration()` method too.
 
-What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect 'disabling the monitoring' would have, apart from reducing the number of report messages. Par exemple, does it affect the emitted radar signals, or just the processing of the reflections?
+What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect disabling the monitoring has, apart from reducing the number of report messages. Par exemple, does it affect the emitted radar signals? Or just the processing of the radar reflections? Does disabling some monitoring improve or diminish the remaining features? ...
 
 The _sleep reporting mode_ can also be configured with the `setSleepReportingMode()` method. This can be _real-time sleep reporting mode_, where `SleepStatusReport` data is sent every 10 minutes. Or _sleep state transmission mode_, where the `SleepStatisticsReport` data is sent only when the _sleep process_ is over. (But the manual does not define precisely how the _sleep process_ is monitored, or how it ends.)
 
@@ -178,9 +178,9 @@ MyMR60BHA1mmWave sensor;
 
 This provides an overview of the class's features. For full details of the methods, see the comments in the [source code](./src/MR60BHA1mmWave.h).
 
-As usual, the code is all in a single include file (`.h`). The Arduino architecture means you don't need to #include all the C++ include files like `stdlib.h`, `string.h` etc. But you may have to include these if you are using the class in a different environment.
+As usual, the C++ code is all in a single include file (`.h`). The Arduino architecture means you don't need to `#include` all the C++ include files like `stdlib.h`, `string.h` etc. But you may have to include these if you are using the class in a different environment.
 
-You may think that this library's symbol names are too long, like `agitatedSleepMonitoringEnabled`. This is undoubtedly true, but they are still difficult to understand. Abbreviations would be worse, how about `asmEnabled`?
+You might think that this library's symbol names are too long, i.e. `agitatedSleepMonitoringEnabled` (已启用睡眠躁动监测). This is undoubtedly true, but they are still difficult to understand. Abbreviations could be even worse, how about `asmEnabled` or `agSlpModEn`?
 
 ```cpp
 class MR60BHA1mmWave
