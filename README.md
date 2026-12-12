@@ -336,7 +336,7 @@ public:
 
 ## Example Sketch
 
-The example sketch displays the Product Information and the current Configuration. It also shows all the messages sent '>>>' and received '<<<' in hexadecimal.
+The [example sketch](./examples/MR60BHA1mmWave-Example/MR60BHA1mmWave-Example.ino) displays the Product Information and the current Configuration. It also shows all the messages sent '>>>' and received '<<<' in hexadecimal.
 
 The code to change the configuration is commented out. 
 
