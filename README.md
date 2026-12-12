@@ -153,7 +153,7 @@ MyMR60BHA1mmWave sensor;
 
 ## Class Reference
 
-This provides an overview of the class's features. For full details of the methods, see the comments in the [source code](./src/MR60HBA1mmWave.h).
+This provides an overview of the class's features. For full details of the methods, see the comments in the [source code](./src/MR60BHA1mmWave.h).
 
 As usual, the code is all in a single include file (`.h`). The Arduino architecture means you don't need to #include all the C++ include files like `stdlib.h`, `string.h` etc. But you may have to include these if you are using the class in a different environment.
 
