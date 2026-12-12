@@ -94,7 +94,8 @@ void setup()
 	if (!sensor.begin(&Serial1)) {
 		SERIAL_MONITOR.println("sensor.begin() failed");
 		SERIAL_MONITOR.flush();
-		while (1) yield();
+		while (1) 
+			yield();
 	}
 
 	// display some data
@@ -117,7 +118,11 @@ void setup()
 	wrcfg.agitatedSleepSensitivity = 1;
 	wrcfg.nobodySleepingMonitoringEnabled = true;
 	wrcfg.nobodySleepingDelay = 30;
-	bool ok = sensor.writeConfiguration(wrcfg);
+	if (!sensor.setConfiguration(wrcfg)) {
+		// note: could be caused by an invalid parameter
+		SERIAL_MONITOR.println("sensor.writeConfiguration() failed");
+		SERIAL_MONITOR.flush();
+	}
 	#endif
 }
 
@@ -188,6 +193,9 @@ void customMessageProcessing(uint messageId)
 		break;
 	case 0x840D:		// sleepStatisticsReport
 		SERIAL_MONITOR.println("<sleep statistics report>");
+		break;
+	case 0x8411:		// agitatedSleepState
+		SERIAL_MONITOR.println("<agitated sleep state report>");
 		break;
 	}
 	SERIAL_MONITOR.flush();
