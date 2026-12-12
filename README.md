@@ -294,12 +294,10 @@ public:
     bool getAgitatedSleepMonitoringEnabled(byte* enabled);
     bool setAgitatedSleepSensitivity(byte sensitivity);
     bool getAgitatedSleepSensitivity(byte* sensitivity);
-    bool getAgitatedSleepState(byte* agitatedSleepState);
     bool setNobodySleepingMonitoringEnabled(byte enabled);
     bool getNobodySleepingMonitoringEnabled(byte* enabled);
     bool setNobodySleepingDelay(byte nobodySleepingDelay);
     bool getNobodySleepingDelay(byte* nobodySleepingDelay);
-    bool getNobodySleepingState(byte* nobodySleepingState);
 
     // Use these to read data if not processing the report messages
     // note: these do not update the value in 'properties' unless the
@@ -325,6 +323,8 @@ public:
     bool getSleepScore(byte* sleepScore);
     bool getSleepQuality(byte* sleepQuality);
     bool getAbnormalSleepState(byte* abnormalSleepState);
+    bool getAgitatedSleepState(byte* agitatedSleepState);
+    bool getNobodySleepingState(byte* nobodySleepingState);
     bool getSleepStatusReport(SleepStatusReport* report);
     bool getSleepStatisticsReport(SleepStatisticsReport* report);
 
@@ -468,7 +468,8 @@ Unfortunately, neither of these apps allows you to configure the sensor, or even
 And it would have been very nice if they had the firmware update feature.
 
 > [!NOTE]
-> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
+> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both a staggering _72 Megabytes_ in size! I wonder what is in there? In comparison, my 'MR24HPC1 mmWave Radar Configurator' (MR24HPC1.exe), which does a lot more, is just 85KB (but it's a .NET application). \
+> Because of this, I was not happy to run these applications on my development computer, so I ran them on an old laptop. They seemed to be ok. 
 
 
 
