@@ -2,7 +2,7 @@
 // Example for MicRadar R60ABD1 and Seeed Studio MR60BHA1 Arduino Library for
 // 60GHz mmWave Sensor for Presence, Breathing, Heartbeat, Sleep Monitoring
 // Developed using Visual Studio 2026 with the Visual Micro Extension
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.11
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.12
 // If you re-use this software please include the above copyright notice
 //
 // For details see the github supository
@@ -14,7 +14,7 @@
 /**/
 // Serial port used for MR60BHA1mmWave debug output (derived from Stream)
 // the data sent to this port should be displayed on the Serial Monitor
-#define MR60BHA1_SERIAL Serial
+#define SERIAL_MONITOR Serial
 
 // The mmWave sensor object
 #include "MR60BHA1mmWave.h"
@@ -66,20 +66,20 @@ void setup()
 	// Use different pins for Serial logging on the STM32 Nucleo-64 boards,
 	// else Serial is the USB port which is also used for download
 	#ifdef ARDUINO_NUCLEO_64
-	MR60BHA1_SERIAL.setTx(PC_10);
-	MR60BHA1_SERIAL.setRx(PC_11);
+	SERIAL_MONITOR.setTx(PC_10);
+	SERIAL_MONITOR.setRx(PC_11);
 	#endif
 
 	// 'Serial' is the port for the Serial Monitor
-	MR60BHA1_SERIAL.begin(115200);
+	SERIAL_MONITOR.begin(115200);
 	delay(1000);
 
 	// PuTTY clear screen and scrollback
 	// comment this out if you're not using PuTTY
-	MR60BHA1_SERIAL.print("\033[2J\033[H\033[3J");
+	SERIAL_MONITOR.print("\033[2J\033[H\033[3J");
 
-	MR60BHA1_SERIAL.println("MR60BHA1mmWave Started...\r\n");
-	MR60BHA1_SERIAL.flush();
+	SERIAL_MONITOR.println("MR60BHA1mmWave Started...\r\n");
+	SERIAL_MONITOR.flush();
 
 	// 'Serial1' is the port for the mmWave sensor
 	Serial1.begin(115200);
@@ -92,8 +92,8 @@ void setup()
 	// Initialise the mmWave sensor
 	// this waits up to 5 seconds from power-up until the sensor is ready
 	if (!sensor.begin(&Serial1)) {
-		MR60BHA1_SERIAL.println("sensor.begin() failed");
-		MR60BHA1_SERIAL.flush();
+		SERIAL_MONITOR.println("sensor.begin() failed");
+		SERIAL_MONITOR.flush();
 		while (1) yield();
 	}
 
@@ -146,14 +146,14 @@ void loop()
 			// no messages for x seconds, sensor is off line
 			if (!offline) {
 				offline = true;
-				MR60BHA1_SERIAL.println("*** Sensor offline ***");
-				MR60BHA1_SERIAL.flush();
+				SERIAL_MONITOR.println("*** Sensor offline ***");
+				SERIAL_MONITOR.flush();
 			}
 		}
 		else if (offline) {
 			// sensor is back on line
-			MR60BHA1_SERIAL.println("*** Sensor back online ***");
-			MR60BHA1_SERIAL.flush();
+			SERIAL_MONITOR.println("*** Sensor back online ***");
+			SERIAL_MONITOR.flush();
 			offline = false;
 		}
 	}
@@ -172,7 +172,7 @@ void customMessageProcessing(uint messageId)
 {
 	switch (messageId) {
 	case 0x8001:		// occupiedState
-		MR60BHA1_SERIAL.println("<occupied state report>");
+		SERIAL_MONITOR.println("<occupied state report>");
 		static byte oldOccupiedState = 0xff;
 		if (sensor.properties.occupiedState != oldOccupiedState) {
 			oldOccupiedState = sensor.properties.occupiedState;
@@ -180,19 +180,19 @@ void customMessageProcessing(uint messageId)
 		}
 		break;
 	case 0x8401:		// bedState
-		MR60BHA1_SERIAL.println("<bed state report>");
+		SERIAL_MONITOR.println("<bed state report>");
 		break;
 	case 0x8402:		// sleepState
-		MR60BHA1_SERIAL.println("<sleep state report>");
+		SERIAL_MONITOR.println("<sleep state report>");
 		break;
 	case 0x840C:		// sleepStatusReport
-		MR60BHA1_SERIAL.println("<sleep status report>");
+		SERIAL_MONITOR.println("<sleep status report>");
 		break;
 	case 0x840D:		// sleepStatisticsReport
-		MR60BHA1_SERIAL.println("<sleep statistics report>");
+		SERIAL_MONITOR.println("<sleep statistics report>");
 		break;
 	}
-	MR60BHA1_SERIAL.flush();
+	SERIAL_MONITOR.flush();
 }
 
 // Read and display the sensor's product information
@@ -205,20 +205,20 @@ bool displayProductInformation()
 		MR60BHA1_LOGERROR("getProductInformation() failed");
 		return false;
 	}
-	MR60BHA1_SERIAL.println();
-	MR60BHA1_SERIAL.println("PRODUCT INFORMATION");
-	MR60BHA1_SERIAL.print("ProductModel = ");
-	MR60BHA1_SERIAL.println(productModel);
-	MR60BHA1_SERIAL.print("ProductId =s");
-	MR60BHA1_SERIAL.println(productId);
-	MR60BHA1_SERIAL.print("HardwareModel = ");
-	MR60BHA1_SERIAL.println(hardwareModel);
-	MR60BHA1_SERIAL.print("FirmwareVersion = ");
-	MR60BHA1_SERIAL.println(firmwareVersion);
-	MR60BHA1_SERIAL.print("ProtocolVersion = ");
-	MR60BHA1_SERIAL.println(protocolVersion);
-	MR60BHA1_SERIAL.println();
-	MR60BHA1_SERIAL.flush();
+	SERIAL_MONITOR.println();
+	SERIAL_MONITOR.println("PRODUCT INFORMATION");
+	SERIAL_MONITOR.print("ProductModel = ");
+	SERIAL_MONITOR.println(productModel);
+	SERIAL_MONITOR.print("ProductId = ");
+	SERIAL_MONITOR.println(productId);
+	SERIAL_MONITOR.print("HardwareModel = ");
+	SERIAL_MONITOR.println(hardwareModel);
+	SERIAL_MONITOR.print("FirmwareVersion = ");
+	SERIAL_MONITOR.println(firmwareVersion);
+	SERIAL_MONITOR.print("ProtocolVersion = ");
+	SERIAL_MONITOR.println(protocolVersion);
+	SERIAL_MONITOR.println();
+	SERIAL_MONITOR.flush();
 	return true;
 }
 
@@ -230,33 +230,32 @@ bool displayConfiguration()
 		MR60BHA1_LOGERROR("getConfiguration() failed");
 		return false;
 	}
-	MR60BHA1_SERIAL.println();
-	MR60BHA1_SERIAL.println("CONFIGURATION");
-	MR60BHA1_SERIAL.print("presenceMonitoringEnabled = ");
-	MR60BHA1_SERIAL.println(cfg.presenceMonitoringEnabled);
-	MR60BHA1_SERIAL.print("heartbeatMonitoringEnabled = ");
-	MR60BHA1_SERIAL.println(cfg.heartbeatMonitoringEnabled);
-	MR60BHA1_SERIAL.print("breathingMonitoringEnabled = ");
-	MR60BHA1_SERIAL.println(cfg.breathingMonitoringEnabled);
-	MR60BHA1_SERIAL.print("sleepMonitoringEnabled = ");
-	MR60BHA1_SERIAL.println(cfg.sleepMonitoringEnabled);
-	MR60BHA1_SERIAL.print("sleepReportingMode = ");
-	MR60BHA1_SERIAL.println(cfg.sleepReportingMode);
-	MR60BHA1_SERIAL.print("endOfSleepDelay = ");
-	MR60BHA1_SERIAL.println(cfg.endOfSleepDelay);
-	MR60BHA1_SERIAL.print("slowBreathingThreshold = ");
-	MR60BHA1_SERIAL.println(cfg.slowBreathingThreshold);
-	MR60BHA1_SERIAL.print("abnormalSleepMovementMonitoringEnabled = ");
-	MR60BHA1_SERIAL.println(cfg.abnormalSleepMovementMonitoringEnabled);
-	MR60BHA1_SERIAL.print("abnormalSleepMovementSensitivity = ");
-	MR60BHA1_SERIAL.println(cfg.abnormalSleepMovementSensitivity);
-	MR60BHA1_SERIAL.print("nobodySleepingMonitoringEnabled = ");
-	MR60BHA1_SERIAL.println(cfg.nobodySleepingMonitoringEnabled);
-	MR60BHA1_SERIAL.print("nobodySleepingDelay = ");
-	MR60BHA1_SERIAL.println(cfg.nobodySleepingDelay);
-	MR60BHA1_SERIAL.println();
-	MR60BHA1_SERIAL.flush();
+	SERIAL_MONITOR.println();
+	SERIAL_MONITOR.println("CONFIGURATION");
+	SERIAL_MONITOR.print("presenceMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.presenceMonitoringEnabled);
+	SERIAL_MONITOR.print("heartbeatMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.heartbeatMonitoringEnabled);
+	SERIAL_MONITOR.print("breathingMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.breathingMonitoringEnabled);
+	SERIAL_MONITOR.print("sleepMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.sleepMonitoringEnabled);
+	SERIAL_MONITOR.print("sleepReportingMode = ");
+	SERIAL_MONITOR.println(cfg.sleepReportingMode);
+	SERIAL_MONITOR.print("endOfSleepDelay = ");
+	SERIAL_MONITOR.println(cfg.endOfSleepDelay);
+	SERIAL_MONITOR.print("slowBreathingThreshold = ");
+	SERIAL_MONITOR.println(cfg.slowBreathingThreshold);
+	SERIAL_MONITOR.print("abnormalSleepMovementMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.abnormalSleepMovementMonitoringEnabled);
+	SERIAL_MONITOR.print("abnormalSleepMovementSensitivity = ");
+	SERIAL_MONITOR.println(cfg.abnormalSleepMovementSensitivity);
+	SERIAL_MONITOR.print("nobodySleepingMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.nobodySleepingMonitoringEnabled);
+	SERIAL_MONITOR.print("nobodySleepingDelay = ");
+	SERIAL_MONITOR.println(cfg.nobodySleepingDelay);
+	SERIAL_MONITOR.println();
+	SERIAL_MONITOR.flush();
 	return true;
 }
-
 
