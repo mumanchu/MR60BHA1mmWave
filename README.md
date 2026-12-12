@@ -1,10 +1,13 @@
 ﻿# Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz mmWave Sensors
 
-** **PRELIMINARY** **
+_** PRELIMINARY ** Subject to change without notice_
+
+<br/>
+
 
 This `MR60HBA1mmWave` C++ class works (or will eventualy work ;-) for the Seeed Studio MR60BHA1 and the MicRadar R60ABD1 60GHz mmWave sensors. These are designed for presence, breathing, heart rate and sleep monitoring.
 
-The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but may have slightly different versions of the firmware. TBA (to be advised).
+The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but may have slightly different versions of the firmware. _TBA (to be advised)._
 
 <img height="300" alt="MR60BHA1 and R60ABD1 mmWave sensors" src="images/mr60bha1-r60abd1.jpg" />
 
@@ -333,12 +336,95 @@ public:
 
 ## Example Sketch
 
-TODO
+The example sketch displays the Product Information and the current Configuration. It also shows all the messages sent '>>>' and received '<<<' in hexadecimal.
+
+The code to change the configuration is commented out. 
+
+The first time you run this, make a copy of the original configuration, so you can restore it if necessary.
+
+`Serial` is used for the serial monitor (debug) output. `Serial1` is used for connection to the sensor.
+
+Each microcontroller has slightly different serial port handling, with different TX/RX pin numbers, so you may need to modify the code. The sketch has examples for several different types, which are selected by the `#if defined (...)` statements.
+
+> [!NOTE]
+> The behaviour will be different if the sensor was powered off and on. If you just download an updated program, then the sensor will not have had its power-up reset (or even any reset at all). It will already be initialised, configured and running.
+
+Here's an example of the output,
+```
+MR60BHA1mmWave Started...
+
+>>> 53 59 01 80 00 01 0F 3D 54 43    <- the first inquiry always fails
+Error: response timeout
+>>> 53 59 01 80 00 01 0F 3D 54 43
+<<< 53 59 01 80 00 01 0F 3D 54 43
+>>> 53 59 02 A4 00 01 0F 62 54 43
+<<< 53 59 02 A4 00 10 47 36 30 53 4D 31 53 59 76 30 31 30 33 31 30 00 27 54 43
+>>> 53 59 02 A5 00 01 0F 63 54 43
+<<< 53 59 02 A5 00 01 01 55 54 43
+>>> 53 59 02 A1 00 01 0F 5F 54 43
+<<< 53 59 02 A1 00 08 52 36 30 41 53 4D 31 00 21 54 43
+>>> 53 59 02 A2 00 01 0F 60 54 43
+<<< 53 59 02 A2 00 08 30 2E 30 2E 31 00 00 00 45 54 43
+>>> 53 59 02 A3 00 01 0F 61 54 43
+<<< 53 59 02 A3 00 05 52 36 30 41 00 4F 54 43
+>>> 53 59 02 A4 00 01 0F 62 54 43
+<<< 53 59 02 A4 00 10 47 36 30 53 4D 31 53 59 76 30 31 30 33 31 30 00 27 54 43
+>>> 53 59 02 A5 00 01 0F 63 54 43
+<<< 53 59 02 A5 00 01 01 55 54 43
+
+PRODUCT INFORMATION
+ProductModel = R60ASM1
+ProductId = 0.0.1
+HardwareModel = R60A
+FirmwareVersion = G60SM1SYv010310
+ProtocolVersion = 1
+
+>>> 53 59 80 80 00 01 0F BC 54 43
+<<< 53 59 80 80 00 01 01 AE 54 43
+>>> 53 59 85 80 00 01 0F C1 54 43
+<<< 53 59 85 80 00 01 01 B3 54 43
+>>> 53 59 81 80 00 01 0F BD 54 43
+<<< 53 59 81 80 00 01 01 AF 54 43
+>>> 53 59 84 80 00 01 0F C0 54 43
+<<< 53 59 84 80 00 01 01 B2 54 43
+>>> 53 59 84 8C 00 01 0F CC 54 43
+<<< 53 59 84 8C 00 01 00 BD 54 43
+>>> 53 59 84 96 00 01 0F D6 54 43
+<<< 53 59 84 96 00 01 0A D1 54 43
+>>> 53 59 84 8B 00 01 0F CB 54 43
+<<< 53 59 84 8B 00 01 0A C6 54 43
+>>> 53 59 84 93 00 01 0F D3 54 43
+<<< 53 59 84 93 00 01 01 C5 54 43
+>>> 53 59 84 9A 00 01 0F DA 54 43
+<<< 53 59 84 9A 00 01 01 CC 54 43
+>>> 53 59 84 94 00 01 0F D4 54 43
+<<< 53 59 84 94 00 01 01 C6 54 43
+>>> 53 59 84 95 00 01 0F D5 54 43
+<<< 53 59 84 95 00 01 1E E4 54 43
+
+CONFIGURATION
+presenceMonitoringEnabled = 1
+heartbeatMonitoringEnabled = 1
+breathingMonitoringEnabled = 1
+sleepMonitoringEnabled = 1
+sleepReportingMode = 0
+endOfSleepDelay = 10
+slowBreathingThreshold = 10
+abnormalSleepMovementMonitoringEnabled = 1
+abnormalSleepMovementSensitivity = 1
+nobodySleepingMonitoringEnabled = 1
+nobodySleepingDelay = 30
+
+<<< 53 59 80 05 00 06 00 00 00 00 00 00 37 54 43
+<<< 53 59 80 03 00 01 02 32 54 43
+<<< 53 59 80 04 00 02 00 00 32 54 43
+<<< 53 59 80 05 00 06 00 00 00 00 00 00 37 54 43
+...
+```
 
 <br/>
-<br/>
-<br/>
 
+There were some terms in the user manual which I found very difficult to understand. Here are my interpretations of what they mean...
 
 
 ## What is "Abnormal struggling" ?
@@ -363,6 +449,27 @@ Some say it is an alert that's issued if a bed or room remains unoccupied for lo
 These messages are listed in the 'Sleep Monitoring' section of the manual. If it really was 'unoccupied for too long monitoring', then I would expect it to be in the 'Human Body Report' section (presence monitoring).
 
 So I have assumed this is to do with sleep monitoring, and have called it 'nobodySleepingMonitoring'. Which means it detects when there's nobody sleeping for a long period, rather than nobody present for a long period. If I'm wrong, I'll rename it to 'unoccupied for too long monitoring' and release a software update before I resign. 
+
+TODO Evaluate this feature
+
+
+## Seeed Studio Windows Applications
+
+Seeed Studio has two Windows applications for displaying data from the sensor. These both have nice graphical displays, and the 'new' version optionally shows the hexadecimal messages.
+
+On the left is the old version (Huma-Vital-Sign-Radar.exe), on the right is the 'new' version (MR60BHA1_new.exe).
+
+<img height="300" alt="Windows Applications" src="images/mr60bha1-applications.jpg" />
+
+These can be downloaded via links at the end of the Seeed Studio Wiki page, https://wiki.seeedstudio.com/Radar_MR60BHA1/. 
+
+Unfortunately, neither of these apps allows you to configure the sensor, or even to display what the configuration actually is. 
+
+And it would have been very nice if they could update the firmware.
+
+> [!NOTE]
+> Neither of the EXE files has a digital signature (software signing certificate), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
+
 
 
 ## Report Messages Sent After Power-up
@@ -452,6 +559,7 @@ Error: unknown 0x84 messsage
 ...
 ```
 
+
 ## References
 
 The MicRadar website does not contain any accessible documents about the communications protocol. So only the Seeed Studio documenation is referenced.
@@ -464,17 +572,13 @@ Seeed Studio Wiki for the MR60BHA1 \
 https://wiki.seeedstudio.com/Radar_MR60BHA1/
 
 MicRadar R60ABD1 page \
+All links to useful documentation return a '404' \
 https://www.micradar.cn/en/prodetails-26.html
 
 **Seeed Studio Library** \
-It probably fails if a response message contains a 0x43 MESSAGE_END2 character \
-Serial.print() statements are embedded, you must edit the library code to remove them \
-Has no configuration set or get methods, so you have no idea how it is configured \
+The official library has no configuration methods \
+(and it looks like `recvRadarBytes()` will fail if the response message contains a 0x43 MESSAGE_END2 character in the message data) \
 https://github.com/limengdu/Seeed-Studio-MR60BHA1-Sensor
-
-**The only other library** that I found \
-Better than the Seeed Studio library \
-https://github.com/ZyoungInc/R60ABD1_Driver
 
 **The Visual Micro Extension for Microsoft Visual Studio 2026 Community Edition** \
 This is recommended for Arduino-style program development, providing excellent editing and debugging features (if you have ST-LINK, Atmel-ICE, SWD or JTAG hardware) \
@@ -489,7 +593,7 @@ https://www.theseus.fi/server/api/core/bitstreams/ad3a7ef9-6b13-47f0-80aa-d924e7
 
 | Date       | Version  | Notes      |
 |:---------- |:---------| :--------- |
-| 2026.12.11 | 0.0.0    | Preliminary, tests continuing with the two boards and various FW versions |
+| 2026.12.12 | 0.0.0    | Preliminary, tests continuing with the two boards and various FW versions |
 
 
 <br/>
