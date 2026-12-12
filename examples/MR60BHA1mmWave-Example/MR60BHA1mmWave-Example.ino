@@ -113,8 +113,8 @@ void setup()
 	wrcfg.sleepReportingMode = 0;
 	wrcfg.endOfSleepDelay = 10;
 	wrcfg.slowBreathingThreshold = 10;
-	wrcfg.abnormalSleepMovementMonitoringEnabled = true;
-	wrcfg.abnormalSleepMovementSensitivity = 1;
+	wrcfg.agitatedSleepMonitoringEnabled = true;
+	wrcfg.agitatedSleepSensitivity = 1;
 	wrcfg.nobodySleepingMonitoringEnabled = true;
 	wrcfg.nobodySleepingDelay = 30;
 	bool ok = sensor.writeConfiguration(wrcfg);
@@ -160,12 +160,12 @@ void loop()
 // Do application-specific message processing, such as detecting changes,
 // handling emergencies, saving end-of-sleep summaries, etc.
 // (or use a derived class as shown in README.md)
-// The messageId is a combination of the 'control' and the 'command' 
+// The messageId is a combination of the message's 'control' and 'command' 
 // bytes, '(control << 8) + command'. These values can be found from the
 // processReportMessage() code. 
 // Tip: You could #define these, if you like typing. But they are only 
-// used in one place and they will never change, so (to me) it makes 
-// no sense to #define them, it's just 'obfuscation'.
+// used in one place and they will never change, so (to me) it makes no
+// sense to #define them, it's just obfuscation.
 void customMessageProcessing(uint messageId)
 {
 	switch (messageId) {
@@ -244,10 +244,10 @@ bool displayConfiguration()
 	SERIAL_MONITOR.println(cfg.endOfSleepDelay);
 	SERIAL_MONITOR.print("slowBreathingThreshold = ");
 	SERIAL_MONITOR.println(cfg.slowBreathingThreshold);
-	SERIAL_MONITOR.print("abnormalSleepMovementMonitoringEnabled = ");
-	SERIAL_MONITOR.println(cfg.abnormalSleepMovementMonitoringEnabled);
-	SERIAL_MONITOR.print("abnormalSleepMovementSensitivity = ");
-	SERIAL_MONITOR.println(cfg.abnormalSleepMovementSensitivity);
+	SERIAL_MONITOR.print("agitatedSleepMonitoringEnabled = ");
+	SERIAL_MONITOR.println(cfg.agitatedSleepMonitoringEnabled);
+	SERIAL_MONITOR.print("agitatedSleepSensitivity = ");
+	SERIAL_MONITOR.println(cfg.agitatedSleepSensitivity);
 	SERIAL_MONITOR.print("nobodySleepingMonitoringEnabled = ");
 	SERIAL_MONITOR.println(cfg.nobodySleepingMonitoringEnabled);
 	SERIAL_MONITOR.print("nobodySleepingDelay = ");
