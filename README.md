@@ -40,7 +40,7 @@ You can only configure what is monitored (enabled/disabled):
 * Breathing monitoring
 * Heart rate monitoring
 * Sleep monitoring
-* Abnormal sleep movement monitoring
+* Agitated sleep monitoring
 * Nobody sleeping monitoring
 
 The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go, from a pre-initialized `Configuration` stucture. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The chip restores the settings from nonvolatile memory on every power-up. Naturally, there's a `getConfiguration()` method too.
@@ -155,7 +155,7 @@ This provides an overview of the class's features.
 
 As usual, the code is all in a single include file (`.h`). The Arduino architecture means you don't need to #include all the C++ include files like `stdlib.h`, `string.h` etc. But you may have to include these if you are using the class in a different environment.
 
-You may think that this library's symbol names are too long, like `abnormalSleepMovementMonitoringEnabled`. This is undoubtedly true, but they are still difficult to understand. Abbreviations would be even worse, how about `absmmEnabled`?
+You may think that this library's symbol names are too long, like `agitatedSleepMonitoringEnabled`. This is undoubtedly true, but they are still difficult to understand. Abbreviations would be even worse, how about `asmEnabled`?
 
 ```cpp
 class MR60BHA1mmWave
@@ -179,8 +179,8 @@ public:
         byte sleepReportingMode;            // 0=real-time, 1=at end of sleep state
         byte endOfSleepDelay;               // 5..120 minutes
         byte slowBreathingThreshold;        // 10..20
-        byte abnormalSleepMovementMonitoringEnabled; // 1=enabled, 0=disabled
-        byte abnormalSleepMovementSensitivity;  // 0=low, 1=medium, 2=high
+        byte agitatedSleepMonitoringEnabled;    // 1=enabled, 0=disabled
+        byte agitatedSleepSensitivity;          // 0=low, 1=medium, 2=high
         byte nobodySleepingMonitoringEnabled;   // 1=enabled, 0=disabled
         byte nobodySleepingDelay;           // 30..180 minutes in steps of 10
     };
@@ -246,8 +246,8 @@ public:
         ushort deepSleepTime;       // 0..65535 minutes [10mins]
         byte sleepScore;            // 0..100 [end sleep]
         byte sleepQuality;          // 0=none, 1=high quality, 2=medium, 3=poor [end sleep]
-        byte abnormalSleepMovementState;    // 0=unknown, 1=normal, 2=abnormal (distress) [on change]
-        byte abnormalSleepPeriod;   // 0=<4 hours, 1=>12 hours, 2=nobody slept, 3=none [end sleep]
+        byte agitatedSleepState;    // 0=unknown, 1=normal, 2=abnormal (agitated) [on change]
+        byte abnormalSleepState;    // 0=<4 hours, 1=>12 hours, 2=nobody slept, 3=none [end sleep]
         byte nobodySleepingState;   // 0=unknown, 1=normal, 2=abnormal (nobody sleeping) [on change]
 
         // Data from the two multi-value sleep report messages
@@ -290,11 +290,11 @@ public:
     bool getEndOfSleepDelay(byte* endSleepDelay);
     bool setSlowBreathingThreshold(byte threshold);
     bool getSlowBreathingThreshold(byte* threshold);
-    bool setAbnormalSleepMovementMonitoringEnabled(byte enabled);
-    bool getAbnormalSleepMovementMonitoringEnabled(byte* enabled);
-    bool setAbnormalSleepMovementSensitivity(byte sensitivity);
-    bool getAbnormalSleepMovementSensitivity(byte* sensitivity);
-    bool getAbnormalSleepMovementState(byte* state);
+    bool setAgitatedSleepMonitoringEnabled(byte enabled);
+    bool getAgitatedSleepMonitoringEnabled(byte* enabled);
+    bool setAgitatedSleepSensitivity(byte sensitivity);
+    bool getAgitatedSleepSensitivity(byte* sensitivity);
+    bool getAgitatedSleepState(byte* agitatedSleepState);
     bool setNobodySleepingMonitoringEnabled(byte enabled);
     bool getNobodySleepingMonitoringEnabled(byte* enabled);
     bool setNobodySleepingDelay(byte nobodySleepingDelay);
@@ -324,7 +324,7 @@ public:
     bool getDeepSleepTime(ushort* deepSleepTime);
     bool getSleepScore(byte* sleepScore);
     bool getSleepQuality(byte* sleepQuality);
-    bool getAbnormalSleepPeriod(byte* abnormalSleepPeriod);
+    bool getAbnormalSleepState(byte* abnormalSleepState);
     bool getSleepStatusReport(SleepStatusReport* report);
     bool getSleepStatisticsReport(SleepStatisticsReport* report);
 
@@ -355,9 +355,9 @@ MR60BHA1mmWave Started...
 
 >>> 53 59 01 80 00 01 0F 3D 54 43    <- the first inquiry always fails
 Error: response timeout
->>> 53 59 01 80 00 01 0F 3D 54 43
-<<< 53 59 01 80 00 01 0F 3D 54 43
->>> 53 59 02 A4 00 01 0F 62 54 43
+>>> 53 59 01 80 00 01 0F 3D 54 43    <- retry
+<<< 53 59 01 80 00 01 0F 3D 54 43    <- now we get a response
+>>> 53 59 02 A4 00 01 0F 62 54 43    <- read product information
 <<< 53 59 02 A4 00 10 47 36 30 53 4D 31 53 59 76 30 31 30 33 31 30 00 27 54 43
 >>> 53 59 02 A5 00 01 0F 63 54 43
 <<< 53 59 02 A5 00 01 01 55 54 43
@@ -379,7 +379,7 @@ HardwareModel = R60A
 FirmwareVersion = G60SM1SYv010310
 ProtocolVersion = 1
 
->>> 53 59 80 80 00 01 0F BC 54 43
+>>> 53 59 80 80 00 01 0F BC 54 43    <- read configuration
 <<< 53 59 80 80 00 01 01 AE 54 43
 >>> 53 59 85 80 00 01 0F C1 54 43
 <<< 53 59 85 80 00 01 01 B3 54 43
@@ -410,12 +410,12 @@ sleepMonitoringEnabled = 1
 sleepReportingMode = 0
 endOfSleepDelay = 10
 slowBreathingThreshold = 10
-abnormalSleepMovementMonitoringEnabled = 1
-abnormalSleepMovementSensitivity = 1
+agitatedSleepMonitoringEnabled = 1
+agitatedSleepSensitivity = 1
 nobodySleepingMonitoringEnabled = 1
 nobodySleepingDelay = 30
 
-<<< 53 59 80 05 00 06 00 00 00 00 00 00 37 54 43
+<<< 53 59 80 05 00 06 00 00 00 00 00 00 37 54 43    <- start of report messages
 <<< 53 59 80 03 00 01 02 32 54 43
 <<< 53 59 80 04 00 02 00 00 32 54 43
 <<< 53 59 80 05 00 06 00 00 00 00 00 00 37 54 43
@@ -435,9 +435,9 @@ It is a safety alert feature that detects intense, erratic or distress-related b
 
 This feature is designed for care of the elderly, patient monitoring and infant safety. It triggers an alarm if the person in bed experiences a seizure, severe restlessness, respiratory distress, is struggling to get up (or is struggling to get out of his straitjacket or handcuffs ;-) 
 
-The radar tracks body movement amplitude, breathing and heart rate. If the combination spikes beyond the rate of normal "tossing and turning", it flags the `abnormalSleepMovementState` as 'abnormal' (2) by sending an "abnormal struggling status report" message.
+The radar tracks body movement amplitude, breathing and heart rate. If the combination spikes beyond the rate of normal "tossing and turning", it flags the `agitatedSleepState` as 'abnormal' (2) by sending an "abnormal struggling status report" message.
 
-This alert can be enabled or disabled with the library's succinctly-named `setAbnormlSleepMovementMonitoringEnabled(bool enable)` method. I guess it only works if sleep monitoring is also enabled.
+This alert can be enabled or disabled with the library's succinctly-named `setAgitatedSleepMonitoringEnabled(bool enable)` method. I guess it only works if sleep monitoring is also enabled.
 
 
 ## What is the "Unoccupied timing status report" ?
@@ -461,14 +461,14 @@ On the left is the old version (Human-Vital-Sign-Radar.exe), on the right is the
 
 <img height="300" alt="Windows Applications" src="images/mr60bha1-applications.jpg" />
 
-These can be downloaded via links at the end of the Seeed Studio Wiki page, https://wiki.seeedstudio.com/Radar_MR60BHA1/. 
+These applications can be downloaded via links at the end of the Seeed Studio Wiki page, https://wiki.seeedstudio.com/Radar_MR60BHA1/. 
 
 Unfortunately, neither of these apps allows you to configure the sensor, or even to display what the configuration actually is. 
 
 And it would have been very nice if they had the firmware update feature.
 
 > [!NOTE]
-> These EXE files do not have a digital signature (software signing certificate), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
+> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both 72 Megabytes in size - I wonder what is in there? Because of this, I was not happy to run these on my development computer, so I ran them on my old laptop. They seemed to be ok. 
 
 
 
@@ -493,7 +493,7 @@ To keep you out of the pub for a while, here is a log of the startup messages be
 ```
 MR60BHA1mmWave Started...
 
-<<< 53 59 05 01 00 01 0F C2 54 43		<- sent just 514ms after power-up, msg is lost
+<<< 53 59 05 01 00 01 0F C2 54 43    <- sent just 514ms after power-up
 <init complete>
 <<< 53 59 85 00 00 01 01 33 54 43
 Error: unknown 0x85 messsage
@@ -541,9 +541,9 @@ Error: unknown 0x81 messsage
 <<< 53 59 84 0D 00 0C 00 00 00 00 00 00 00 00 00 00 00 00 49 54 43
 <<< 53 59 84 0E 00 01 03 42 54 43
 <<< 53 59 84 10 00 01 00 41 54 43
-<<< 53 59 84 16 00 01 05 4C 54 43		<- sent 4108ms after power-up
+<<< 53 59 84 16 00 01 05 4C 54 43    <- sent 4108ms after power-up
 Error: unknown 0x84 messsage
-<<< 53 59 84 12 00 01 01 44 54 43
+<<< 53 59 84 12 00 01 01 44 54 43    <- start of standard report messages
 <<< 53 59 85 02 00 01 00 34 54 43
 <<< 53 59 81 02 00 01 00 30 54 43
 <<< 53 59 80 03 00 01 01 31 54 43
@@ -562,7 +562,7 @@ Error: unknown 0x84 messsage
 
 ## References
 
-The MicRadar website does not contain any accessible documents about the communications protocol. So only the Seeed Studio documenation is referenced.
+The MicRadar website does not contain any accessible documents about the communications protocol (all useful files return '404'). So only the Seeed Studio documenation is referenced.
 
 **Seeed Studio Manual for the latest version of the firmware** \
 The communications protocol comes from this document \
