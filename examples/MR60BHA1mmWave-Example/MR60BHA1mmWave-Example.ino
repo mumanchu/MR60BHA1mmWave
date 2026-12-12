@@ -124,8 +124,6 @@ void setup()
 // Go!
 void loop()
 {
-	ulong t = millis();
-
 	// poll the mmWave sensor for messages
 	// must be polled at least every 500mS else report messages may be missed
 	if (sensor.receiveNextMessage()) {
@@ -142,7 +140,7 @@ void loop()
 		// in critical applications, use the lastResponseTime for 
 		// online/offline detection
 		static bool offline = false;
-		if ((t - sensor.lastResponseTime) > 65000) {
+		if ((millis() - sensor.lastResponseTime) > 65000) {
 			// no messages for x seconds, sensor is off line
 			if (!offline) {
 				offline = true;
