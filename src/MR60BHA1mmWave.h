@@ -100,9 +100,9 @@ public:
 		byte minutesOutOfBed;		// during sleep process
 		byte numberOfTimesOutOfBed;	// max. 255, should be enough
 		byte numberOfTurns;			// number of turn-overs
-		byte averageBreaths;		// typically max. 30
-		byte averageHeartRate;		// typically max. 120
-		byte breathingPauses;		// no. of pauses in 10 minutes, apnea count
+		byte averageBreaths;		// average breaths per minute
+		byte averageHeartRate;		// average beats per minute
+		byte breathingPauses;		// no. of breathing pauses, apnea count
 	};
 
 	// This structure holds all the sensor's data from the report messages
@@ -118,12 +118,12 @@ public:
 		ushort x, y, z;				// three axis orientation [2s]
 
 		// Heart Monitoring
-		byte heartRate;				// beats-per-minute, 0..100 [3s]
+		byte heartRate;				// beats-per-minute [3s]
 		byte heartRateWaveform[5];	// (**) [1s]
 
 		// Breathing Monitoring (respiration)
 		byte breathingState;		// 1=normal, 2=fast, 3=slow, 4=none [on change]
-		byte breathingRate;			// breaths-per-minute, 0..25 [3s]
+		byte breathingRate;			// breaths-per-minute [3s]
 		byte breathingWaveform[5];	// (**) [1s]
 
 		// Sleep Monitoring
