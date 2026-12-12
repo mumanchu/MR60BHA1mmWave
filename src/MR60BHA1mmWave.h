@@ -3,7 +3,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Arduino Library for MicRadar R60ABD1 and Seeed Studio MR60BHA1 60GHz 
 // mmWave Sensors for Presence, Breathing, Heartbeat and Sleep Monitoring
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.11
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.12
 // If you re-use this software, please include the above copyright notice
 // Released under the terms of the BSD 3-Clause License
 // 
@@ -17,32 +17,28 @@ typedef unsigned short ushort;	// always 16 bits
 
 // For debug output
 #ifdef DEBUG
-#ifndef MR60BHA1_SERIAL
-#define MR60BHA1_SERIAL Serial
+#ifndef SERIAL_MONITOR
+#define SERIAL_MONITOR Serial
 #endif
 #define MR60BHA1_LOGERROR(s) \
-	{ MR60BHA1_SERIAL.print("Error: "); MR60BHA1_SERIAL.println(s); MR60BHA1_SERIAL.flush(); }
+	{ SERIAL_MONITOR.print("Error: "); SERIAL_MONITOR.println(s); SERIAL_MONITOR.flush(); }
 #define MR60BHA1_ASSERT(b)  \
 	if (!(b)) { MR60BHA1_LOGERROR("ASSERT failed"); return false; }
-
-//TODO does not work with new sendMessageAndGetResponse()
-// Binary message logging
+// Hexadecimal message logging
 void mr60bLogMsg(bool tx, const byte* msg, uint msglen)
 {
-	MR60BHA1_SERIAL.print(tx ? ">>> " : "<<< ");
+	SERIAL_MONITOR.print(tx ? ">>> " : "<<< ");
 	char hex[5];
 	for (uint i = 0; i < msglen; ++i) {
 		sprintf(hex, "%02X ", msg[i]);
-		MR60BHA1_SERIAL.print(hex);
+		SERIAL_MONITOR.print(hex);
 	}
-	MR60BHA1_SERIAL.println();
-	MR60BHA1_SERIAL.flush();
+	SERIAL_MONITOR.println();
+	SERIAL_MONITOR.flush();
 }
 #define MR60BHA1_LOGMSG(tx, msg, msglen) mr60bLogMsg(tx, msg, msglen)
-
-#define MR60BHA1_LOG(s) { MR60BHA1_SERIAL.println(s); MR60BHA1_SERIAL.flush(); }
+#define MR60BHA1_LOG(s) { SERIAL_MONITOR.println(s); SERIAL_MONITOR.flush(); }
 #else
-//#define MR60BHA1_SERIAL
 #define MR60BHA1_ASSERT(b)
 #define MR60BHA1_LOGERROR(s)
 #define MR60BHA1_LOGMSG(tx, msg, msglen)
@@ -163,8 +159,8 @@ public:
 	bool isAlive();
 
 	// Configuration
-	// note: the configuration are saved in nonvolatile memory, do not 
-	// configure them every time in setup(), do it once, only if needed
+	// note: the configuration is saved in nonvolatile memory, there's
+	// configure it every time in setup(), do it once only if needed
 
 	bool getConfiguration(Configuration* config);
 	bool setConfiguration(const Configuration config);
@@ -271,7 +267,7 @@ bool MR60BHA1mmWave::begin(Stream* stream)
 	}
 	*/
 
-	// sensor needs about 5s after power-up before it can receive messages
+	// sensor needs about 5s after power-up before it can receive messages?
 	while (millis() <= 5000)
 		yield();
 
@@ -947,14 +943,9 @@ bool MR60BHA1mmWave::heartbeatReport()
 // | 0    | 1    | 2       | 3       | 4    | 5   | 6       | 6+len | 7+len | 8+len |
 // | 0x53 | 0x59 | control | command | 0x00 | len | data... | csum  | 0x54  | 0x43  |
 // 
-bool MR60BHA1mmWave::sendMessageAndGetResponse(byte control, byte command, 
+bool MR60BHA1mmWave::sendMessageAndGetResponse(byte control, byte command,
 	const byte* data, uint datalen)
 {
-
-//TODO
-//R60_LOGMSG(true, msg, msglen);
-
-	
 	byte msgStart[6] = { 0x53, 0x59, 0x00, 0x00, 0x00, 0x00 };
 	byte msgEnd[3] = { 0x00, 0x54, 0x43 };
 	msgStart[2] = control;
@@ -962,8 +953,16 @@ bool MR60BHA1mmWave::sendMessageAndGetResponse(byte control, byte command,
 	msgStart[5] = datalen;
 	msgEnd[0] = (byte)(checksumMsg(msgStart, 6) + checksumMsg(data, datalen));
 
-//TODO show data + msgEnd
-MR60BHA1_LOGMSG(true, msgStart, 6);
+	#ifdef DEBUG
+	// show the message in hex
+	byte buf[64];
+	uint msglen = 6 + datalen + 3;
+	MR60BHA1_ASSERT(msglen <= sizeof(buf));	// (just in case)
+	memcpy(buf, msgStart, 6);
+	memcpy(buf + 6, data, datalen);
+	memcpy(buf + 6 + datalen, msgEnd, 3);
+	MR60BHA1_LOGMSG(true, buf, msglen);
+	#endif
 
 	// clear receive buffer
 	while (stream->available())
