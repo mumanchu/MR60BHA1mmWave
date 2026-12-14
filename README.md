@@ -7,7 +7,7 @@ _** PRELIMINARY ** Subject to change without notice_
 
 This `MR60HBA1mmWave` C++ class works (or will eventualy work ;-) for the Seeed Studio MR60BHA1 and the MicRadar R60ABD1 60GHz mmWave sensors. These are designed for presence, breathing, heart rate and sleep monitoring.
 
-The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but may have slightly different versions of the firmware. _TBA (to be advised)._
+The MicRadar R60ABD1 and the Seeed Studio MR60BHA1 are the same board, but have slightly different versions of the firmware, see next section.
 
 <img height="300" alt="MR60BHA1 and R60ABD1 mmWave sensors" src="images/mr60bha1-r60abd1.jpg" />
 
@@ -31,7 +31,7 @@ _TODO what's best way to update firmware without using a hideously expensive j-l
 
 ## Firmware Versions and Firmware Updates
 
-I have a MicRadar board which reports,
+I have a MicRadar R60ABD1 board which reports,
 ```
 ProductModel = R60ASM1
 ProductId = 0.0.1
@@ -40,13 +40,15 @@ FirmwareVersion = G60SM1SYv010310
 ProtocolVersion = 1
 ```
 
-The Seeed Studio Wiki describes how to update the board's firmware. It proposes two firmware update files, `Jlink_MR60BHA1-V230104.bin` and `Jlink_MR60BHA1-V230904.bin`. Both are over three years old.
+The Seeed Studio Wiki describes how to update the MR60BHA1 board's firmware. It proposes two firmware update files, `Jlink_MR60BHA1-V230104.bin` and `Jlink_MR60BHA1-V230904.bin`. Both are over three years old.
 
 The first file contains firmware version `G60SM1SYv010009` (v1.0.9). The second more recent file contains `G60SM1SYv010108` (v1.1.8). I found the version numbers by examining the contents of the `.bin` files with a hex file editor.
 
 Both of these versions are far older than the version in my MicRadar board, which is `G60SM1SYv010310` (v1.3.10). So, unfortunatly, I'm not going to "update" it.
 
-I'll do some more tests if I can get hold of a genuine Seeed Studio board. Maybe I can upload the firmware from the MicRadar board and use it to update the Seeed Studio board...
+More tests will be done when the Seeed Studio board arrives. My library must be tested with older firmware versions. 
+
+Maybe I can upload the firmware from the MicRadar board and use it to update the Seeed Studio board...
 
 _TODO Should I implement the OTA firmware update methods and provide a firmware update feature in the library?_
 
@@ -60,7 +62,7 @@ The configurable parameters are stored in nonvolatile memory, so they only need 
 You can only configure what is monitored (enabled/disabled): 
 
 * Presence monitoring
-* Breathing monitoring
+* Breathing monitoring + slow breathing threshold
 * Heartrate monitoring
 * Sleep monitoring
 * Agitated sleep monitoring + sensitivity
@@ -68,7 +70,7 @@ You can only configure what is monitored (enabled/disabled):
 
 The library has a single method called `setConfiguration()` which will program all the configurable parameters in one go, from a pre-initialized `Configuration` stucture. This is illustrated in the example sketch. You only need to call this once, then you can patch it out. The chip restores the settings from nonvolatile memory on every power-up. Naturally, there's a `getConfiguration()` method too.
 
-What is monitored can be configured by the `xxxMontoringEnabled` values. I'm not sure what effect disabling the monitoring has, apart from reducing the number of report messages. Par exemple, does it affect the emitted radar signals? Or just the processing of the radar reflections? Does disabling some monitoring improve or diminish the remaining features? ...
+What is monitored is configured with the `xxxMontoringEnabled` values. I'm not sure what effect disabling the monitoring has, apart from reducing the number of report messages. Par exemple, does it affect the emitted radar signals? Or just the processing of the radar reflections? Does disabling monitoring improve or diminish the sensitivity or accuracy of the remaining features? ...
 
 The _sleep reporting mode_ can also be configured with the `setSleepReportingMode()` method. This can be _real-time sleep reporting mode_, where `SleepStatusReport` data is sent every 10 minutes. Or _sleep state transmission mode_, where the `SleepStatisticsReport` data is sent only when the _sleep process_ is over. (But the manual does not define precisely how the _sleep process_ is monitored, or how it ends.)
 
@@ -365,7 +367,7 @@ The [example sketch](./examples/MR60BHA1mmWave-Example/MR60BHA1mmWave-Example.in
 
 The first time you run this, make a copy of the original configuration so you can restore it if necessary.
 
-The code to change the configuration is commented out. To change the configuration, uncomment this code and modify the `Config wrcfg` values. Run the sketch once, then comment it out again because the new configuration will have been stored in novolatile memory and you won't need to configure it again. Unless you want to change it.
+The code to change the configuration is commented out. To change the configuration, uncomment this code and modify the `MR60BHA1mmWave::Configuration wrcfg` values. Run the sketch once, then comment it out again because the new configuration will have been stored in novolatile memory and you won't need to configure it again. Unless you want to change it.
 
 `Serial` is used for the serial monitor (debug) output. `Serial1` is used for connection to the sensor.
 
@@ -493,7 +495,7 @@ Unfortunately, neither of these apps allows you to configure the sensor, or even
 And it would have been very nice if they had implemented the firmware update feature.
 
 > [!NOTE]
-> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both a staggering _72 Megabytes_ in size! I wonder what is in there? In comparison, my 'MR24HPC1 mmWave Radar Configurator' (MR24HPC1.exe), which does a lot more, is just 85KB (but it's a .NET application written in C#). \
+> These EXE files do not have digital signatures (software signing certificates), or even the company name in the EXE file's Properties. They are both a staggering _72 Megabytes_ in size! I wonder what is in there? In comparison, _mumanchu_'s [MR24HPC1 mmWave Radar Configurator](https://muman.ch/muman/index.htm?muman-mr24hpc1-mmwave-sensor.htm#muman-mr24hpc1-user-manual) (MR24HPC1.exe), which does a lot more, is just 85KB (but it's a .NET application written in C#). \
 > Because of this, I was not happy to run these applications on my development computer, so I ran them on an old laptop. They seemed to be ok. 
 
 
